@@ -379,6 +379,7 @@
     const button = byId('orangeCheerBtn');
     const badge = byId('orangeCheerCount');
     const key = 'xingyu.orangeCheerCount';
+    const cloud = data.guestbookCloud && data.guestbookCloud.provider === 'supabase' ? data.guestbookCloud : null;
     const icons = ['🍊', '✨', '🦫', '💛'];
     const messages = [
       '收到你的好运小橘子啦！祝你今天也顺顺利利 🍊',
@@ -397,6 +398,22 @@
       storage = null;
     }
     badge.textContent = count;
+
+    if (cloud && cloud.url && cloud.anonKey) {
+      fetch(`${cloud.url}/rest/v1/site_counters?key=eq.orange_cheer&select=value`, {
+        headers: { apikey: cloud.anonKey, Authorization: 'Bearer ' + cloud.anonKey }
+      })
+        .then(res => (res.ok ? res.json() : null))
+        .then(rows => {
+          if (Array.isArray(rows) && rows[0] && typeof rows[0].value === 'number') {
+            count = rows[0].value;
+            badge.textContent = count;
+            if (storage) try { storage.setItem(key, String(count)); } catch {}
+          }
+        })
+        .catch(() => {});
+    }
+
     button.addEventListener('click', () => {
       count += 1;
       badge.textContent = count;
@@ -408,6 +425,27 @@
       byId('cheerToast').textContent = messages[message];
       message = (message + 1) % messages.length;
       scatter(button, icons, 10);
+
+      if (cloud && cloud.url && cloud.anonKey) {
+        fetch(`${cloud.url}/rest/v1/rpc/increment_orange_cheer`, {
+          method: 'POST',
+          headers: {
+            apikey: cloud.anonKey,
+            Authorization: 'Bearer ' + cloud.anonKey,
+            'Content-Type': 'application/json'
+          },
+          body: '{}'
+        })
+          .then(res => (res.ok ? res.json() : null))
+          .then(val => {
+            if (typeof val === 'number' && val >= count) {
+              count = val;
+              badge.textContent = count;
+              if (storage) try { storage.setItem(key, String(count)); } catch {}
+            }
+          })
+          .catch(() => {});
+      }
     });
   }
 
@@ -640,10 +678,9 @@
     const submitBtn = byId('gbSubmitBtn');
     const avatarBtns = all('#gbAvatarRow .gb-avatar-opt');
 
-    const STORE_KEY = 'xingyu.guestbookNotes.v1';
-    const LIKED_KEY = 'xingyu.guestbookLiked.v1';
-    // 可选云端同步配置：后续接入 Supabase / Cloudflare Worker 等后端时，只需在 window.XINGYU_DATA.guestbookCloud 配置 { endpoint, headers } 即可全网实时互通
-    const cloud = data.guestbookCloud || null;
+    const STORE_KEY = 'xingyu.guestbookNotes.v2';
+    const LIKED_KEY = 'xingyu.guestbookLiked.v2';
+    const cloud = data.guestbookCloud && data.guestbookCloud.provider === 'supabase' ? data.guestbookCloud : null;
 
     const DEFAULT_NOTES = [
       {
@@ -678,6 +715,7 @@
     let selectedAvatar = '🦫';
     let notes = [];
     let likedSet = new Set();
+    let submitting = false;
 
     try {
       const raw = readSaved(STORE_KEY);
@@ -689,27 +727,49 @@
     try {
       const rawLiked = readSaved(LIKED_KEY);
       const parsedLiked = rawLiked ? JSON.parse(rawLiked) : [];
-      if (Array.isArray(parsedLiked)) likedSet = new Set(parsedLiked);
+      if (Array.isArray(parsedLiked)) likedSet = new Set(parsedLiked.map(String));
     } catch {
       likedSet = new Set();
     }
 
     function persist() {
-      save(STORE_KEY, JSON.stringify(notes.slice(0, 60)));
+      save(STORE_KEY, JSON.stringify(notes.slice(0, 80)));
       save(LIKED_KEY, JSON.stringify(Array.from(likedSet)));
     }
 
-    function formatNow() {
-      const d = new Date();
+    function formatDate(iso) {
+      const d = iso ? new Date(iso) : new Date();
+      if (Number.isNaN(d.getTime())) return '刚刚';
       const pad = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function sbHeaders(extra) {
+      return Object.assign(
+        { apikey: cloud.anonKey, Authorization: 'Bearer ' + cloud.anonKey },
+        extra || {}
+      );
+    }
+
+    function mapCloudRow(row) {
+      return {
+        id: String(row.id),
+        cloudId: row.id,
+        avatar: row.avatar || '🦫',
+        name: row.name || '路过的朋友',
+        tag: row.tag || '路过的老友',
+        message: row.message || '',
+        time: formatDate(row.created_at),
+        likes: typeof row.likes === 'number' ? row.likes : 1
+      };
     }
 
     function render(highlightId) {
       wall.textContent = '';
       badge.textContent = `${notes.length} 张便利贴`;
       notes.forEach(item => {
-        const card = add(wall, 'article', 'gb-note' + (item.id === highlightId ? ' is-new' : ''));
+        const keyId = String(item.id);
+        const card = add(wall, 'article', 'gb-note' + (keyId === String(highlightId) ? ' is-new' : ''));
         const top = add(card, 'div', 'gb-note-top');
         add(top, 'div', 'gb-note-av', item.avatar || '🦫');
         const meta = add(top, 'div', 'gb-note-meta');
@@ -718,22 +778,52 @@
         add(card, 'p', 'gb-note-body', item.message);
         const foot = add(card, 'div', 'gb-note-foot');
         add(foot, 'span', '', item.time || '刚刚');
-        const likeBtn = add(foot, 'button', 'gb-like-btn' + (likedSet.has(item.id) ? ' is-liked' : ''));
+        const likeBtn = add(foot, 'button', 'gb-like-btn' + (likedSet.has(keyId) ? ' is-liked' : ''));
         likeBtn.type = 'button';
         likeBtn.setAttribute('aria-label', '给这条留言点赞');
         likeBtn.textContent = `♥ ${item.likes || 0}`;
         likeBtn.addEventListener('click', () => {
-          if (likedSet.has(item.id)) {
-            likedSet.delete(item.id);
+          if (likedSet.has(keyId)) {
+            likedSet.delete(keyId);
             item.likes = Math.max(0, (item.likes || 1) - 1);
           } else {
-            likedSet.add(item.id);
+            likedSet.add(keyId);
             item.likes = (item.likes || 0) + 1;
           }
           persist();
           render();
+          if (cloud && item.cloudId != null) {
+            fetch(`${cloud.url}/rest/v1/guestbook_notes?id=eq.${encodeURIComponent(item.cloudId)}`, {
+              method: 'PATCH',
+              headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+              body: JSON.stringify({ likes: item.likes })
+            }).catch(() => {});
+          }
         });
       });
+    }
+
+    async function loadCloudNotes(highlightId) {
+      if (!cloud || !cloud.url || !cloud.anonKey) return;
+      try {
+        const res = await fetch(
+          `${cloud.url}/rest/v1/guestbook_notes?select=id,avatar,name,tag,message,likes,created_at&order=created_at.desc&limit=80`,
+          { headers: sbHeaders() }
+        );
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          const remote = rows.map(mapCloudRow);
+          // 保留用户此前离线未同步成功的本地留言（若有），再接云端实时留言与迎客首贴
+          const unsynced = notes.filter(n => String(n.id).startsWith('local_'));
+          notes = unsynced.concat(remote, DEFAULT_NOTES);
+          persist();
+          render(highlightId);
+          modePill.textContent = '☁️ 全网实时互通已连接';
+        }
+      } catch {
+        modePill.textContent = '本地即时上墙 · 云端重连中';
+      }
     }
 
     avatarBtns.forEach(btn => {
@@ -751,21 +841,17 @@
       charCnt.textContent = `${msgInput.value.length} / 160`;
     });
 
-    if (cloud && cloud.endpoint) {
-      modePill.textContent = '☁️ 云端全网实时同步已连接';
-      fetch(cloud.endpoint, { headers: cloud.headers || {} })
-        .then(res => (res.ok ? res.json() : null))
-        .then(remote => {
-          if (Array.isArray(remote) && remote.length) {
-            notes = remote.concat(DEFAULT_NOTES);
-            render();
-          }
-        })
-        .catch(() => {});
+    if (cloud && cloud.url && cloud.anonKey) {
+      modePill.textContent = '☁️ 正在同步全网留言...';
+      loadCloudNotes();
+      window.setInterval(() => {
+        if (!document.hidden) loadCloudNotes();
+      }, 30000);
     }
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
+      if (submitting) return;
       const name = nameInput.value.trim();
       const message = msgInput.value.trim();
       if (!name) {
@@ -778,33 +864,61 @@
         msgInput.focus();
         return;
       }
-      const note = {
-        id: 'note_' + Date.now(),
+
+      const payload = {
         avatar: selectedAvatar,
         name,
         tag: tagSelect.value || '路过的老友',
         message,
-        time: formatNow(),
         likes: 1
       };
+
+      submitting = true;
+      submitBtn.disabled = true;
+      status.textContent = cloud ? '正在贴到全网留言墙...' : '正在贴上留言墙...';
+
+      let syncedNote = null;
+      if (cloud && cloud.url && cloud.anonKey) {
+        try {
+          const res = await fetch(`${cloud.url}/rest/v1/guestbook_notes`, {
+            method: 'POST',
+            headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const created = await res.json();
+            if (Array.isArray(created) && created[0]) {
+              syncedNote = mapCloudRow(created[0]);
+            }
+          }
+        } catch {
+          syncedNote = null;
+        }
+      }
+
+      const note = syncedNote || {
+        id: 'local_' + Date.now(),
+        avatar: payload.avatar,
+        name: payload.name,
+        tag: payload.tag,
+        message: payload.message,
+        time: formatDate(),
+        likes: 1
+      };
+
       notes.unshift(note);
-      likedSet.add(note.id);
+      likedSet.add(String(note.id));
       persist();
       render(note.id);
       msgInput.value = '';
       charCnt.textContent = '0 / 160';
-      status.textContent = '贴上留言墙啦！谢谢你来星宇的客厅做客 🍊✨';
+      status.textContent = syncedNote
+        ? '已同步到全网留言墙！星宇和所有朋友都能看到啦 🍊☁️'
+        : '已先为你贴在本地墙上啦（当前网络波动，稍后可重试云端同步）🍊';
+      if (syncedNote) modePill.textContent = '☁️ 全网实时互通已连接';
       scatter(submitBtn, ['🍊', '✨', selectedAvatar], 8);
-
-      if (cloud && cloud.endpoint) {
-        try {
-          await fetch(cloud.endpoint, {
-            method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, cloud.headers || {}),
-            body: JSON.stringify(note)
-          });
-        } catch {}
-      }
+      submitting = false;
+      submitBtn.disabled = false;
     });
 
     render();

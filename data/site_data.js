@@ -1052,5 +1052,10 @@ window.XINGYU_DATA = {
       "tip": "宜：随手记录灵感 · 忌：否定想法",
       "img": "assets/fortune/f10.webp"
     }
-  ]
+  ],
+  "guestbookCloud": {
+    "provider": "supabase",
+    "url": "https://gtotfqzimvgkzznjwlho.supabase.co",
+    "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0b3RmcXppbXZna3p6bmp3bGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzM5MzIsImV4cCI6MjExMjc0OTkzMn0.yaT94bzOXgW4Bk3Ou-Du8XJHAVURgrQCUef-PkU9_CE"
+  }
 };
