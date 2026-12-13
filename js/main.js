@@ -678,40 +678,12 @@
     const submitBtn = byId('gbSubmitBtn');
     const avatarBtns = all('#gbAvatarRow .gb-avatar-opt');
 
-    const STORE_KEY = 'xingyu.guestbookNotes.v2';
+    const STORE_KEY = 'xingyu.guestbookNotes.v3';
     const LIKED_KEY = 'xingyu.guestbookLiked.v2';
     const TOKEN_KEY = 'xingyu.guestbookTokens.v1';
     const cloud = data.guestbookCloud && data.guestbookCloud.provider === 'supabase' ? data.guestbookCloud : null;
 
-    const DEFAULT_NOTES = [
-      {
-        id: 'seed_xingyu',
-        avatar: '🌟',
-        name: '宇诺（客厅主人）',
-        tag: '深夜同路人',
-        message: '欢迎来我的数字客厅坐坐！不管是偶遇还是老友重逢，喝杯热茶，留下一句话再走吧～追上光，成为光。',
-        time: '2026-12-13',
-        likes: 12
-      },
-      {
-        id: 'seed_lulu',
-        avatar: '🦫',
-        name: '水豚噜噜',
-        tag: '被水豚圈粉',
-        message: '头顶小橘子迎接每一位贵客！逛完画廊和风景墙别忘了拆一只 3D 盲盒，再试玩一局《合成大水豚》呀 🍊♨️',
-        time: '2026-12-13',
-        likes: 9
-      },
-      {
-        id: 'seed_codex',
-        avatar: '☕',
-        name: 'Codex 搭档',
-        tag: '一起学 AI',
-        message: '凌晨 02:32 一起调完物理引擎和灯箱滑屏的战友来打卡！愿每一位敢于从 0 到 1 动手的开发者都能写出热爱。',
-        time: '2026-12-13',
-        likes: 7
-      }
-    ];
+    const DEFAULT_NOTES = [];
 
     let selectedAvatar = '🦫';
     let notes = [];
@@ -851,6 +823,12 @@
     function render(highlightId) {
       wall.textContent = '';
       badge.textContent = `${notes.length} 张便利贴`;
+      if (!notes.length) {
+        const empty = add(wall, 'div', 'gb-empty');
+        add(empty, 'span', '', '📝');
+        add(empty, 'p', '', '留言墙还空着呢～来贴下第一张暖光便利贴，告诉宇诺你来过吧 🍊');
+        return;
+      }
       notes.forEach(item => {
         const keyId = String(item.id);
         const card = add(wall, 'article', 'gb-note' + (keyId === String(highlightId) ? ' is-new' : ''));

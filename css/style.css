@@ -2985,6 +2985,28 @@ html[data-theme="dark"] .gb-note::before {
   cursor: not-allowed;
 }
 
+.gb-empty {
+  grid-column: 1 / -1;
+  padding: 38px 20px;
+  border-radius: 18px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--card);
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.gb-empty span {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.gb-empty p {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.7;
+}
+
 html[data-theme="dark"] .gb-del-btn.is-confirm {
   border-color: #f07662;
   background: rgba(240, 118, 98, 0.18);
