@@ -1,0 +1,20 @@
+name: Keep Supabase Guestbook Awake
+
+on:
+  schedule:
+    # Run every 3 days at 04:15 UTC so Supabase Free tier never auto-pauses after 7 days of inactivity
+    - cron: '15 4 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read-only keepalive ping to Supabase
+        run: |
+          STATUS=$(curl -sS --max-time 20 --retry 3 -o /dev/null -w "%{http_code}" \
+            "https://gtotfqzimvgkzznjwlho.supabase.co/rest/v1/site_counters?select=key&limit=1" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0b3RmcXppbXZna3p6bmp3bGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzM5MzIsImV4cCI6MjExMjc0OTkzMn0.yaT94bzOXgW4Bk3Ou-Du8XJHAVURgrQCUef-PkU9_CE" \
+            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0b3RmcXppbXZna3p6bmp3bGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzM5MzIsImV4cCI6MjExMjc0OTkzMn0.yaT94bzOXgW4Bk3Ou-Du8XJHAVURgrQCUef-PkU9_CE")
+          echo "Supabase keepalive HTTP status: $STATUS"
+          test "$STATUS" -eq 200

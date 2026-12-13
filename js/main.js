@@ -680,6 +680,7 @@
 
     const STORE_KEY = 'xingyu.guestbookNotes.v2';
     const LIKED_KEY = 'xingyu.guestbookLiked.v2';
+    const TOKEN_KEY = 'xingyu.guestbookTokens.v1';
     const cloud = data.guestbookCloud && data.guestbookCloud.provider === 'supabase' ? data.guestbookCloud : null;
 
     const DEFAULT_NOTES = [
@@ -715,7 +716,11 @@
     let selectedAvatar = '🦫';
     let notes = [];
     let likedSet = new Set();
+    let ownTokens = {};
     let submitting = false;
+    let confirmingId = null;
+    const deletingIds = new Set();
+    let pollSeq = 0;
 
     try {
       const raw = readSaved(STORE_KEY);
@@ -730,6 +735,37 @@
       if (Array.isArray(parsedLiked)) likedSet = new Set(parsedLiked.map(String));
     } catch {
       likedSet = new Set();
+    }
+    try {
+      const rawTok = readSaved(TOKEN_KEY);
+      const parsedTok = rawTok ? JSON.parse(rawTok) : {};
+      if (parsedTok && typeof parsedTok === 'object' && !Array.isArray(parsedTok)) ownTokens = parsedTok;
+    } catch {
+      ownTokens = {};
+    }
+
+    function makeToken() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return 'tok_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+    }
+
+    function loadTokensFromStorage() {
+      try {
+        const rawTok = readSaved(TOKEN_KEY);
+        const parsedTok = rawTok ? JSON.parse(rawTok) : {};
+        if (parsedTok && typeof parsedTok === 'object' && !Array.isArray(parsedTok)) {
+          ownTokens = Object.assign({}, parsedTok, ownTokens);
+        }
+      } catch {}
+    }
+
+    function saveTokenEntry(id, token) {
+      loadTokensFromStorage();
+      if (token) ownTokens[String(id)] = token;
+      else delete ownTokens[String(id)];
+      save(TOKEN_KEY, JSON.stringify(ownTokens));
     }
 
     function persist() {
@@ -764,6 +800,54 @@
       };
     }
 
+    async function removeOwnNote(item, btn) {
+      const keyId = String(item.id);
+      if (deletingIds.has(keyId)) return;
+      loadTokensFromStorage();
+      const token = ownTokens[keyId];
+      const isLocal = keyId.startsWith('local_');
+      if (!isLocal && !token) return;
+
+      deletingIds.add(keyId);
+      confirmingId = null;
+      btn.disabled = true;
+      btn.textContent = '删除中...';
+
+      if (!isLocal && cloud && item.cloudId != null) {
+        try {
+          const res = await fetch(`${cloud.url}/rest/v1/rpc/delete_own_note`, {
+            method: 'POST',
+            headers: sbHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ p_note_id: Number(item.cloudId), p_token: token })
+          });
+          const ok = res.ok ? await res.json() : false;
+          if (!ok) {
+            deletingIds.delete(keyId);
+            btn.disabled = false;
+            btn.classList.remove('is-confirm');
+            btn.textContent = '删除';
+            status.textContent = '删除未能验证通过，请稍后再试 🍊';
+            return;
+          }
+        } catch {
+          deletingIds.delete(keyId);
+          btn.disabled = false;
+          btn.classList.remove('is-confirm');
+          btn.textContent = '删除';
+          status.textContent = '当前网络波动，暂时无法连接云端删除 🍊';
+          return;
+        }
+      }
+
+      deletingIds.delete(keyId);
+      notes = notes.filter(n => String(n.id) !== keyId);
+      saveTokenEntry(keyId, null);
+      likedSet.delete(keyId);
+      persist();
+      render();
+      status.textContent = '已撤回并删除这条留言，可以重新写一句哦 🍊';
+    }
+
     function render(highlightId) {
       wall.textContent = '';
       badge.textContent = `${notes.length} 张便利贴`;
@@ -778,7 +862,32 @@
         add(card, 'p', 'gb-note-body', item.message);
         const foot = add(card, 'div', 'gb-note-foot');
         add(foot, 'span', '', item.time || '刚刚');
-        const likeBtn = add(foot, 'button', 'gb-like-btn' + (likedSet.has(keyId) ? ' is-liked' : ''));
+        const actions = add(foot, 'div', 'gb-foot-actions');
+
+        if (ownTokens[keyId] || keyId.startsWith('local_')) {
+          const delBtn = add(actions, 'button', 'gb-del-btn', '删除');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', '删除自己发布的这条留言');
+          let confirmTimer = null;
+          delBtn.addEventListener('click', () => {
+            if (deletingIds.has(keyId)) return;
+            if (!delBtn.classList.contains('is-confirm')) {
+              confirmingId = keyId;
+              delBtn.classList.add('is-confirm');
+              delBtn.textContent = '确认删除？';
+              confirmTimer = window.setTimeout(() => {
+                if (confirmingId === keyId) confirmingId = null;
+                delBtn.classList.remove('is-confirm');
+                delBtn.textContent = '删除';
+              }, 3500);
+              return;
+            }
+            if (confirmTimer) window.clearTimeout(confirmTimer);
+            removeOwnNote(item, delBtn);
+          });
+        }
+
+        const likeBtn = add(actions, 'button', 'gb-like-btn' + (likedSet.has(keyId) ? ' is-liked' : ''));
         likeBtn.type = 'button';
         likeBtn.setAttribute('aria-label', '给这条留言点赞');
         likeBtn.textContent = `♥ ${item.likes || 0}`;
@@ -805,6 +914,8 @@
 
     async function loadCloudNotes(highlightId) {
       if (!cloud || !cloud.url || !cloud.anonKey) return;
+      if (confirmingId || deletingIds.size > 0) return;
+      const mySeq = ++pollSeq;
       try {
         const res = await fetch(
           `${cloud.url}/rest/v1/guestbook_notes?select=id,avatar,name,tag,message,likes,created_at&order=created_at.desc&limit=80`,
@@ -812,9 +923,10 @@
         );
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rows = await res.json();
+        if (mySeq !== pollSeq || confirmingId || deletingIds.size > 0) return;
         if (Array.isArray(rows)) {
+          loadTokensFromStorage();
           const remote = rows.map(mapCloudRow);
-          // 保留用户此前离线未同步成功的本地留言（若有），再接云端实时留言与迎客首贴
           const unsynced = notes.filter(n => String(n.id).startsWith('local_'));
           notes = unsynced.concat(remote, DEFAULT_NOTES);
           persist();
@@ -865,6 +977,7 @@
         return;
       }
 
+      const token = makeToken();
       const payload = {
         avatar: selectedAvatar,
         name,
@@ -880,15 +993,23 @@
       let syncedNote = null;
       if (cloud && cloud.url && cloud.anonKey) {
         try {
-          const res = await fetch(`${cloud.url}/rest/v1/guestbook_notes`, {
+          const res = await fetch(`${cloud.url}/rest/v1/rpc/create_guestbook_note`, {
             method: 'POST',
-            headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
-            body: JSON.stringify(payload)
+            headers: sbHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({
+              p_avatar: payload.avatar,
+              p_name: payload.name,
+              p_tag: payload.tag,
+              p_message: payload.message,
+              p_token: token
+            })
           });
           if (res.ok) {
             const created = await res.json();
-            if (Array.isArray(created) && created[0]) {
-              syncedNote = mapCloudRow(created[0]);
+            const row = Array.isArray(created) ? created[0] : created;
+            if (row && row.id != null) {
+              syncedNote = mapCloudRow(row);
+              saveTokenEntry(syncedNote.id, token);
             }
           }
         } catch {
@@ -913,7 +1034,7 @@
       msgInput.value = '';
       charCnt.textContent = '0 / 160';
       status.textContent = syncedNote
-        ? '已同步到全网留言墙！星宇和所有朋友都能看到啦 🍊☁️'
+        ? '已同步到全网留言墙！写错了点卡片右下角可随时自删 🍊☁️'
         : '已先为你贴在本地墙上啦（当前网络波动，稍后可重试云端同步）🍊';
       if (syncedNote) modePill.textContent = '☁️ 全网实时互通已连接';
       scatter(submitBtn, ['🍊', '✨', selectedAvatar], 8);

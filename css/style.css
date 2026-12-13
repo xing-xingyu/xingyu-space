@@ -2951,6 +2951,46 @@ html[data-theme="dark"] .gb-note::before {
   color: var(--accent-deep);
 }
 
+.gb-foot-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gb-del-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.gb-del-btn:hover {
+  border-color: rgba(214, 78, 58, 0.45);
+  color: #c84b36;
+}
+
+.gb-del-btn.is-confirm {
+  border-color: #d64e3a;
+  background: rgba(214, 78, 58, 0.14);
+  color: #d64e3a;
+  font-weight: 700;
+}
+
+.gb-del-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+html[data-theme="dark"] .gb-del-btn.is-confirm {
+  border-color: #f07662;
+  background: rgba(240, 118, 98, 0.18);
+  color: #ff9c8c;
+}
+
 @media (max-width: 960px) {
   .guestbook-layout {
     grid-template-columns: 1fr;
