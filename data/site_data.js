@@ -1,7 +1,7 @@
 window.XINGYU_DATA = {
   "meta": {
-    "name": "星宇",
-    "title": "星宇的数字客厅 · 追上光，成为光",
+    "name": "宇诺",
+    "title": "宇诺的数字客厅 · 追上光，成为光",
     "motto": "追上光，成为光",
     "githubUrl": "https://github.com/xing-xingyu/capybara-nest",
     "heroPoster": "assets/gallery/full/art_01.webp",

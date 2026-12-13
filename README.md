@@ -1,4 +1,4 @@
-# 🦫🍊 星宇的数字客厅 · 追上光，成为光
+# 🦫🍊 宇诺的数字客厅 · 追上光，成为光
 
 > **在线访问**：[https://xing-xingyu.github.io/xingyu-space/](https://xing-xingyu.github.io/xingyu-space/)  
 > **隔空星海独立入口**：[https://xing-xingyu.github.io/xingyu-space/starlight/](https://xing-xingyu.github.io/xingyu-space/starlight/)
@@ -18,4 +18,4 @@
 
 ---
 
-Built with ❤️ by 星宇 × Antigravity (Lulu) × Codex · 2026
+Built with ❤️ by 宇诺 × Antigravity (Lulu) × Codex · 2026

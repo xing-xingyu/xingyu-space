@@ -383,7 +383,7 @@
     const icons = ['🍊', '✨', '🦫', '💛'];
     const messages = [
       '收到你的好运小橘子啦！祝你今天也顺顺利利 🍊',
-      '星宇和噜噜给你比个心，欢迎常来坐坐 ✨',
+      '宇诺和噜噜给你比个心，欢迎常来坐坐 ✨',
       '噜噜把这颗橘子顶在头上，陪你晒会儿太阳 🦫',
       '分你一半甜，愿你今晚做个好梦 💛'
     ];
@@ -651,7 +651,7 @@
       essayCheer.addEventListener('click', () => {
         byId('orangeCheerBtn').click();
         scatter(essayCheer, ['🍊', '✨', '🦫', '💛'], 10);
-        if (toast) toast.textContent = '谢谢你认真读完，星宇和噜噜把满满好运小橘子送给你 🍊✨';
+        if (toast) toast.textContent = '谢谢你认真读完，宇诺和噜噜把满满好运小橘子送给你 🍊✨';
       });
     }
     const essayCopy = byId('essayCopyBtn');
@@ -687,7 +687,7 @@
       {
         id: 'seed_xingyu',
         avatar: '🌟',
-        name: '星宇（客厅主人）',
+        name: '宇诺（客厅主人）',
         tag: '深夜同路人',
         message: '欢迎来我的数字客厅坐坐！不管是偶遇还是老友重逢，喝杯热茶，留下一句话再走吧～追上光，成为光。',
         time: '2026-12-13',
