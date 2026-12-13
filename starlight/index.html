@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06070d" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2306070d'/><circle cx='32' cy='32' r='11' fill='%23f2a256'/><ellipse cx='32' cy='32' rx='26' ry='8' fill='none' stroke='%23ffe3b3' stroke-width='2.5' transform='rotate(-22 32 32)'/></svg>" />
+  <title>星海隔空手势粒子 · 3D 照片星环盛放版</title>
+  <meta name="description" content="22,000 颗 WebGL 柔光景深星尘 × 3D 悬浮鎏金照片星环 × MediaPipe 隔空手势：握拳聚拢星光雕塑，张掌繁华炸开漫天照片星海，捏合隔空抓起照片放大特写。" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- WebGL 22,000 颗星尘粒子 + 冲击波 + 流星层 -->
+  <canvas id="starCanvas" aria-label="星海隔空手势 3D 粒子画布"></canvas>
+
+  <!-- 3D 悬浮鎏金照片星环层（与 WebGL 3D 相机矩阵实时同步投影） -->
+  <div class="photo-layer" id="photoLayer" aria-label="悬浮 3D 照片星海"></div>
+
+  <!-- 顶部极简天文馆 HUD -->
+  <header class="hud-top" id="hudTop">
+    <div class="brand-pill">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <div class="brand-copy">
+        <strong>星海隔空手势粒子 · 盛放版</strong>
+        <small>STARLIGHT PHOTO GALAXY · 追上光，成为光</small>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="pill-btn pill-primary" id="cameraBtn" aria-pressed="false">
+        <span class="btn-ico" aria-hidden="true">✋</span>
+        <span id="cameraBtnLabel">开启隔空手势</span>
+      </button>
+      <button type="button" class="pill-btn" id="soundBtn" aria-pressed="true" title="开关空灵星尘音效">
+        <span id="soundBtnIcon" aria-hidden="true">🔊</span>
+        <span>音效</span>
+      </button>
+      <button type="button" class="pill-btn is-active" id="autoBtn" aria-pressed="true" title="开关自动巡航旋转">
+        <span aria-hidden="true">✦</span>
+        <span>巡航</span>
+      </button>
+      <button type="button" class="pill-btn" id="hudToggleBtn" aria-pressed="false" title="隐藏界面，纯净观赏">
+        <span aria-hidden="true">◎</span>
+        <span>纯净</span>
+      </button>
+      <a class="pill-btn" href="https://github.com/xing-xingyu/starlight-air-gesture" target="_blank" rel="noopener noreferrer" title="GitHub 开源仓库">
+        <span>GitHub ↗</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- 右上角隔空手势悬浮预览窗 -->
+  <aside class="cam-pip" id="camPip" hidden aria-live="polite">
+    <div class="cam-stage">
+      <video id="camVideo" playsinline webkit-playsinline muted autoplay></video>
+      <canvas id="camOverlay" width="320" height="240"></canvas>
+    </div>
+    <div class="cam-footer">
+      <span class="gesture-badge" id="gestureBadge">📷 正在准备手势识别...</span>
+    </div>
+  </aside>
+
+  <!-- 隔空捏合 / 点击抓起的高清照片特写浮层 -->
+  <div class="photo-focus" id="photoFocus" hidden role="dialog" aria-modal="true" aria-label="悬浮照片特写">
+    <div class="pf-backdrop" data-pf-close></div>
+    <div class="pf-frame">
+      <div class="pf-glow" aria-hidden="true"></div>
+      <div class="pf-top">
+        <span class="pf-badge" id="pfBadge">✨ 隔空抓取 · 星海胶片</span>
+        <button type="button" class="pf-close" data-pf-close aria-label="放回星海">✕</button>
+      </div>
+      <div class="pf-media">
+        <img id="pfImg" src="" alt="" />
+      </div>
+      <div class="pf-caption">
+        <strong id="pfTitle"></strong>
+        <p id="pfDesc"></p>
+      </div>
+      <div class="pf-controls">
+        <button type="button" class="pf-nav-btn" id="pfPrev">‹ 上一张</button>
+        <button type="button" class="pf-nav-btn pf-return" data-pf-close>放回星海 ✨</button>
+        <button type="button" class="pf-nav-btn" id="pfNext">下一张 ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 纯净模式恢复浮钮 -->
+  <button type="button" class="zen-restore" id="zenRestoreBtn" hidden>显示控制栏</button>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <!-- 底部毛玻璃控制舱 -->
+  <footer class="hud-bottom" id="hudBottom">
+    <div class="dock-shell">
+      <!-- 第一行：7 大 3D 雕塑形态 -->
+      <div class="dock-row shape-row" role="tablist" aria-label="切换 3D 星海形态">
+        <button type="button" class="chip-btn is-active" data-shape="tree" role="tab" aria-selected="true">🎄 鎏金星树</button>
+        <button type="button" class="chip-btn" data-shape="saturn" role="tab" aria-selected="false">🪐 土星光环</button>
+        <button type="button" class="chip-btn" data-shape="galaxy" role="tab" aria-selected="false">🌌 银河旋臂</button>
+        <button type="button" class="chip-btn" data-shape="heart" role="tab" aria-selected="false">💗 璀璨星心</button>
+        <button type="button" class="chip-btn" data-shape="lotus" role="tab" aria-selected="false">🌸 霓裳星花</button>
+        <button type="button" class="chip-btn" data-shape="helix" role="tab" aria-selected="false">🧬 生命螺旋</button>
+        <button type="button" class="chip-btn" data-shape="orange" role="tab" aria-selected="false">🍊 星尘小橘</button>
+      </div>
+
+      <!-- 第二行：相册集 + 配色 + 繁华炸开主按钮 -->
+      <div class="dock-row meta-row">
+        <div class="album-group" role="tablist" aria-label="切换悬浮照片集">
+          <button type="button" class="album-chip is-active" data-album="all" role="tab" aria-selected="true">✨ 全集(12)</button>
+          <button type="button" class="album-chip" data-album="scenery" role="tab" aria-selected="false">🌅 风景</button>
+          <button type="button" class="album-chip" data-album="art" role="tab" aria-selected="false">🎨 星海画册</button>
+          <button type="button" class="album-chip" data-album="food" role="tab" aria-selected="false">🍜 美食</button>
+          <label class="album-chip album-upload" title="临时添加你自己的照片进星海">
+            <span>➕ 传图</span>
+            <input type="file" id="photoUploadInput" accept="image/*" multiple hidden />
+          </label>
+        </div>
+
+        <div class="palette-group" role="radiogroup" aria-label="切换星云配色">
+          <button type="button" class="swatch is-active" data-palette="gold" title="暖金星海" aria-label="暖金星海" aria-checked="true" role="radio"><i style="--c1:#ffe4a8;--c2:#e88b42"></i></button>
+          <button type="button" class="swatch" data-palette="aurora" title="极光深空" aria-label="极光深空" aria-checked="false" role="radio"><i style="--c1:#80e8ff;--c2:#7c78ff"></i></button>
+          <button type="button" class="swatch" data-palette="sakura" title="樱霞星云" aria-label="樱霞星云" aria-checked="false" role="radio"><i style="--c1:#ffb8d0;--c2:#f48c5b"></i></button>
+          <button type="button" class="swatch" data-palette="tangerine" title="水豚橘光" aria-label="水豚橘光" aria-checked="false" role="radio"><i style="--c1:#ffe49e;--c2:#ff7a33"></i></button>
+        </div>
+
+        <div class="action-group">
+          <button type="button" class="burst-btn burst-hero" id="explodeBtn" aria-pressed="false">💥 繁华炸开</button>
+          <button type="button" class="burst-btn" id="grabBtn" title="隔空抓取眼前照片放大">🖼️ 抓取特写</button>
+        </div>
+      </div>
+
+      <p class="dock-hint" id="dockHint">✊握拳聚拢星海 · 🖐️张掌繁华炸开照片星环 · 👌捏合抓起眼前照片放大 · ✌️比耶换造型 · 也可直接点悬浮照片特写</p>
+    </div>
+  </footer>
+
+  <script src="photos_manifest.js"></script>
+  <script src="engine.js"></script>
+  <script src="gesture.js"></script>
+</body>
+</html>

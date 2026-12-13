@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF6F0" />
+  <title>星宇的数字客厅 · 追上光，成为光</title>
+  <meta name="description" content="星宇的个人小空间：从熬夜手写调 Bug 到与 AI 协同创造《水豚小窝》、3 支成长影像、《星海来信》33 幅 AI 典藏画廊、私藏歌单与生活美食碎片。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://xing-xingyu.github.io/xingyu-space/" />
+  <meta property="og:site_name" content="星宇的数字客厅" />
+  <meta property="og:title" content="星宇的数字客厅 · 追上光，成为光" />
+  <meta property="og:description" content="推门进来坐坐：我的 AI 协同手记与深夜长信、3 大开源作品与隔空手势星海、3 支成长影像、33 幅星海画册、27 帧风景、15 张美食与在线小游戏试玩。" />
+  <meta property="og:image" content="https://xing-xingyu.github.io/xingyu-space/assets/img/og_cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="星宇的数字客厅 · 追上光，成为光" />
+  <meta name="twitter:image" content="https://xing-xingyu.github.io/xingyu-space/assets/img/og_cover.jpg" />
+  <link rel="icon" type="image/png" href="assets/img/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/img/favicon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 细微暖纸胶片质感层 -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+
+  <!-- 顶部轻盈导航栏 -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#hero" aria-label="回到首页">
+        <img class="brand-avatar" src="assets/img/lulu_avatar.webp" alt="星宇与水豚噜噜" width="34" height="34" />
+        <span class="brand-text">
+          <strong>星宇的数字客厅</strong>
+          <small>XINGYU · SPACE</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="空间导航">
+        <a href="#story" data-nav="story">AI 手记</a>
+        <a href="#projects" data-nav="projects">开源作品</a>
+        <a href="#cinema" data-nav="cinema">放映厅</a>
+        <a href="#gallery" data-nav="gallery">星海画廊</a>
+        <a href="#life" data-nav="life">歌单与生活</a>
+        <a href="#guestbook" data-nav="guestbook">留言墙</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="切换暖光胶片与星夜暗房模式" title="切换暖光胶片 / 星夜暗房">
+          <span class="theme-toggle-icon" id="themeToggleIcon" aria-hidden="true">🌙</span>
+          <span class="theme-toggle-label" id="themeToggleLabel">暗房</span>
+        </button>
+        <a class="header-gh" href="https://github.com/xing-xingyu" target="_blank" rel="noopener noreferrer" aria-label="访问星宇的 GitHub 主页">
+          <span>GitHub</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 客厅首页 -->
+    <section class="hero section" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="film-stamp">
+            <span class="stamp-dot"></span>
+            <span>ISSUE 01 · DEC 2026 · 追上光，成为光</span>
+          </div>
+          <h1 class="hero-title">
+            你好，欢迎来到<br />
+            <span class="accent-underline">星宇</span> 的数字客厅
+          </h1>
+          <p class="hero-lead">
+            最近把这段时间的折腾、成长和一点点浪漫都装进了这里——从一个人深夜对着屏幕调 Bug，到慢慢摸透前沿 AI、学会和它们并肩把脑子里的点子做成完整作品。不端着、不炫技，就像泡杯热茶，跟路过的老朋友聊聊近况。
+          </p>
+
+          <div class="tag-cloud" aria-label="个人标签">
+            <span class="tag-pill">🛠️ 爱折腾工具的软工探索者</span>
+            <span class="tag-pill">⚡ 与 AI 并肩干活的效率派</span>
+            <span class="tag-pill">✨ 治愈系细节控 / 审美在线</span>
+            <span class="tag-pill">🌱 慢热但认真的行动派</span>
+            <span class="tag-pill">🎧 爱听歌爱生活的松弛感大学生</span>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">🦫 逛逛《水豚小窝》</a>
+            <a class="btn btn-soft" href="#cinema">🎬 看 3 支成长影像</a>
+            <a class="btn btn-ghost" href="#gallery">🎨 翻《星海来信》画册</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <strong>3 支</strong>
+              <span>成长三部曲视频</span>
+            </div>
+            <div class="metric-item">
+              <strong>33 幅</strong>
+              <span>《星海来信》AI 典藏</span>
+            </div>
+            <div class="metric-item">
+              <strong>10 款</strong>
+              <span>纯离线自研小游戏</span>
+            </div>
+            <div class="metric-item">
+              <strong>12 首</strong>
+              <span>耳机私藏循环</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <figure class="polaroid-hero" data-open-lightbox="art_01" role="button" tabindex="0" aria-label="点击查看大图：独行写代码的我">
+            <div class="polaroid-tape" aria-hidden="true"></div>
+            <div class="polaroid-img-wrap">
+              <img src="assets/gallery/thumbs/art_01.webp" alt="独行写代码的我 · 星宇专属 Vibe Coder 海报" loading="eager" />
+            </div>
+            <figcaption class="polaroid-caption">
+              <div>
+                <strong>「独行写代码的我 · Vibe Coder」</strong>
+                <span>楼梯之下，是一群 AI 伙伴和打盹的小水豚 🍊</span>
+              </div>
+              <span class="zoom-hint">点开大图 ↗</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 我与 AI 的进化手记 -->
+    <section class="section section-tinted" id="story">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">01 · HUMAN × AI JOURNAL</span>
+          <h2>我与 AI 的进化手记</h2>
+          <p class="section-sub">从「熬夜手写调 Bug 效率低」到「学会指挥 AI 团队协作」——这段时间最真实的一份成长切片。</p>
+        </div>
+
+        <div class="story-timeline">
+          <article class="story-card reveal">
+            <div class="story-index">01</div>
+            <div class="story-body">
+              <span class="story-phase">THE ORIGIN · 深夜起点</span>
+              <h3>只想把重复磨人的事，变得轻松一点</h3>
+              <p>最开始做工具的初心特别朴素：一堆琐碎重复的事务、熬夜核对数据、对着屏幕一个个调 Bug，常常忙到凌晨却效率不高。那时候我就想，既然学的是软件工程，能不能自己写点顺手的小工具解放双手？</p>
+            </div>
+          </article>
+
+          <article class="story-card reveal">
+            <div class="story-index">02</div>
+            <div class="story-body">
+              <span class="story-phase">MEETING THE LIGHT · 认识光</span>
+              <h3>从观望试探，到把 Prompt 写进肌肉记忆</h3>
+              <p>后来开始认真接触前沿大模型，从一开始把它当高级搜索引擎，到慢慢摸清不同模型的脾气：谁擅长架构、谁擅长代码、谁懂审美、谁推理最稳。我把自己踩过的坑和好用的提示词整理成了第 1 支视频——也是我第一次真切感受到工具带来的杠杆。</p>
+            </div>
+          </article>
+
+          <article class="story-card reveal">
+            <div class="story-index">03</div>
+            <div class="story-body">
+              <span class="story-phase">BUILDING WORKFLOWS · 借光前行</span>
+              <h3>不只是「问 AI」，而是学会搭建 Agent 与 Skill</h3>
+              <p>真正的转折点，是从单次对话升级到工作流思维。给 AI 配上合适的 Skill、规范与工具链之后，它不再只给代码片段，而是能直接看图验收、跑单元测试、拆解复杂任务。我把实测的 5 个高星 Skill 做成了第 2 支视频，不吹不黑，全是真上手后的心得。</p>
+            </div>
+          </article>
+
+          <article class="story-card reveal">
+            <div class="story-index">04</div>
+            <div class="story-body">
+              <span class="story-phase">BECOMING THE LIGHT · 成为光</span>
+              <h3>三方 AI 协同，把《水豚小窝》从想法变成 v3.0</h3>
+              <p>现在写一个完整功能，我已经习惯了像「产品导演 + 架构师」一样和多个 AI 伙伴分工协作：我定方向、把关逻辑与审美，一个负责主设计统筹，一个专攻后端审计与修复，一个冲锋写扩展模块。原本要熬几个月的想法，就这样一步步长成了超过 5.7 万行代码的《水豚小窝 v3.0》。</p>
+            </div>
+          </article>
+        </div>
+
+        <aside class="manifesto-card reveal">
+          <div class="manifesto-badge">💬 写给朋友的一句大实话</div>
+          <blockquote>
+            「拥抱前沿 AI 确实能帮我们省掉大量重复试错，把原本遥不可及的脑洞快速落地；<strong>但绝不能过度依赖它</strong>。底层的代码理解、拆解问题的逻辑、以及判断什么是「好东西」的审美眼光，永远都要稳稳握在自己手里。AI 是超强的外骨骼，而决定走去哪里的，始终是我们自己。」
+          </blockquote>
+          <div class="manifesto-sign">—— 星宇 · 写于 2026 冬</div>
+        </aside>
+
+        <!-- 深度长文专栏导读卡：《从 02:32 到 05:33，两亿 Token 里的微光》 -->
+        <article class="essay-teaser reveal" id="essayTeaser">
+          <div class="essay-teaser-cover">
+            <img src="assets/essay/essay_0533.webp" alt="冬月气温 1° 凌晨 05:33 手表实拍" loading="lazy" />
+            <span class="essay-cover-tag">05:33 · 真实深夜记录</span>
+          </div>
+          <div class="essay-teaser-body">
+            <span class="eyebrow">SPECIAL ESSAY · 深度长信</span>
+            <h3>从 02:32 到 05:33，两亿 Token 里的微光：一个普通大学生从 0 到 1 走进 AI 世界的真心话</h3>
+            <p class="essay-teaser-quote">
+              「手表第三次弹出『该睡了，睡个好觉』的那个冬夜，气温只有 1 度。但我看着屏幕上自己一点点搭起来的小世界，心里却滚烫得睡不着——原来普通人也可以借着这束光，把不敢想的念头做成真的。」
+            </p>
+            <div class="essay-meta-pills">
+              <span>📖 约 5 分钟阅读</span>
+              <span>📸 含 7 张真实深夜实拍</span>
+              <span>💡 附普通人用好 AI 的 4 条心法</span>
+            </div>
+            <div class="essay-teaser-actions">
+              <button type="button" class="btn btn-primary" id="openEssayBtn">📖 展开阅读完整长信</button>
+              <span class="essay-hint">支持暖光 / 暗房沉浸阅读</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. 作品展厅：《水豚小窝 v3.0》 -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">02 · FEATURED CREATION</span>
+          <h2>作品展厅 · 《水豚小窝 v3.0》</h2>
+          <p class="section-sub">一套 100% 本地纯离线、零 API 费用、可一键打包独立 Windows 可执行程序（.exe）的个人大学生活、学习效率与休闲游乐场一体化系统。</p>
+        </div>
+
+        <div class="project-shell reveal">
+          <div class="project-tabs" role="tablist" aria-label="水豚小窝核心板块切换">
+            <button type="button" class="proj-tab is-active" role="tab" aria-selected="true" data-proj-tab="arcade">🎮 10 款自研离线游乐场</button>
+            <button type="button" class="proj-tab" role="tab" aria-selected="false" data-proj-tab="study">📚 四级冲刺 & 软工工具箱</button>
+            <button type="button" class="proj-tab" role="tab" aria-selected="false" data-proj-tab="life">🎓 自动化事务 & 全息勋章</button>
+          </div>
+
+          <div class="project-panels">
+            <!-- Panel 1: Arcade -->
+            <div class="proj-panel is-active" data-proj-panel="arcade">
+              <div class="proj-info">
+                <div class="proj-kicker">HTML5 CANVAS · 10 GAMES · WEB AUDIO BGM</div>
+                <h3>把童年与爽感装进水豚游乐场</h3>
+                <p>从 0 到 1 打磨了 10 款纯离线 Canvas 小游戏，配备统一 BGM/音效系统、沉浸全屏和 SQLite 亲密度奖励：</p>
+                <ul class="proj-list">
+                  <li><strong>⚔️ 噜噜幸存者</strong>：14 款武器支持 <b>Lv.1～Lv.10 独立十阶彩虹特效</b>、12 组 30% 概率技能联动、全技能 100% 抵挡敌弹、13 种低/中/高特色怪兽、三档难度与后期环形割草怪潮。</li>
+                  <li><strong>🐟 大鱼吃小鱼 3D 珊瑚海典藏版</strong>：45 种 3D 海洋生物 + 全身 3D 潜水小水豚等 4 主角 + 5 阶纯装饰成长饰品 + 5 种概率生物特性 + 45 物种图鉴。</li>
+                  <li><strong>更多经典</strong>：星际水豚雷电、温泉泡泡龙、水豚保卫战塔防、黄金矿工、贪吃水豚蛇、合成大水豚、温泉跳一跳、水豚叠叠乐。</li>
+                </ul>
+                <div class="proj-stats-row">
+                  <span>10 款离线游戏</span>
+                  <span>14 武器 × 10 阶彩效</span>
+                  <span>45 种 3D 海洋生物</span>
+                  <span>护眼低动态稳镜头</span>
+                </div>
+              </div>
+              <div class="proj-visual-grid">
+                <figure class="proj-shot" data-preview-src="assets/project/proj_survivor_start.webp" data-preview-title="⚔️ 噜噜幸存者 · 三档难度与极简视野">
+                  <img src="assets/project/proj_survivor_start.webp" alt="噜噜幸存者三档难度界面" loading="lazy" />
+                  <figcaption>噜噜幸存者 · 三档难度选择</figcaption>
+                </figure>
+                <figure class="proj-shot" data-preview-src="assets/project/proj_survivor_cards.webp" data-preview-title="✨ 开局智能「⭐ 推荐」与 30% 联动提示">
+                  <img src="assets/project/proj_survivor_cards.webp" alt="噜噜幸存者推荐技能三选一卡片" loading="lazy" />
+                  <figcaption>智能联动推荐三选一卡片</figcaption>
+                </figure>
+                <figure class="proj-shot" data-preview-src="assets/project/proj_survivor_monsters.webp" data-preview-title="👾 6 种低/中/高阶手绘特色怪兽">
+                  <img src="assets/project/proj_survivor_monsters.webp" alt="6 种特色怪兽展示" loading="lazy" />
+                  <figcaption>低/中/高阶 6 种特色怪兽</figcaption>
+                </figure>
+                <figure class="proj-shot" data-preview-src="assets/project/proj_fish_3d.webp" data-preview-title="🐟 大鱼吃小鱼 · 45 物种 3D 珊瑚海与全身潜水小水豚">
+                  <img src="assets/project/proj_fish_3d.webp" alt="大鱼吃小鱼3D珊瑚海实机画面" loading="lazy" />
+                  <figcaption>大鱼吃小鱼 · 3D 潜水小水豚</figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <!-- Panel 2: Study & Dev -->
+            <div class="proj-panel" data-proj-panel="study" hidden>
+              <div class="proj-info">
+                <div class="proj-kicker">LEARNING &amp; DEVELOPER PRODUCTIVITY</div>
+                <h3>英语四级艾宾浩斯 + 软工 6 合 1 离线工具箱</h3>
+                <p>既服务日常专业课开发，也帮自己稳扎稳打备考四级，彻底离线秒开无广告：</p>
+                <ul class="proj-list">
+                  <li><strong>📖 英语四级冲刺中心</strong>：内置 <b>2,607 个四级核心词汇</b>离线词库与高分例句，支持即时检索、自定义每日背词量与严格遵循<b>艾宾浩斯遗忘曲线</b>的科学复习调度。</li>
+                  <li><strong>🧰 软工开发小工具箱</strong>：JSON 格式化校验、Unix 时间戳双向转换、JS 正则表达式实时高亮、HEX/RGB/HSL 颜色与对比度转换、UTF-8 Base64/URL 编解码、测试地址与 Mock 假数据生成器。</li>
+                  <li><strong>🏃 专注与习惯</strong>：3D 噜噜番茄钟计时器、跑步配速记录与学期成长趋势图。</li>
+                </ul>
+                <div class="proj-stats-row">
+                  <span>2,607 四级词库</span>
+                  <span>艾宾浩斯曲线复习</span>
+                  <span>6 合 1 离线软工工具</span>
+                </div>
+              </div>
+              <div class="proj-feature-cards">
+                <div class="mini-feature">
+                  <span class="mf-icon">📖</span>
+                  <h4>四级 2,607 词库</h4>
+                  <p>查词、每日定量打卡、遗忘曲线复习闭环，断网也能背。</p>
+                </div>
+                <div class="mini-feature">
+                  <span class="mf-icon">🧰</span>
+                  <h4>软工 6 合 1 工作台</h4>
+                  <p>写代码不用再到处搜在线网页工具，本地毫秒级响应。</p>
+                </div>
+                <div class="mini-feature">
+                  <span class="mf-icon">💳</span>
+                  <h4>离线 OCR 记账 & 课表</h4>
+                  <p>OpenCV + RapidOCR 拖图自动识别账单和课表，隐私不上传云端。</p>
+                </div>
+                <div class="mini-feature">
+                  <span class="mf-icon">🛡️</span>
+                  <h4>76 项隔离单元测试</h4>
+                  <p>关键数据与计分逻辑全套自动化测试护航，稳定可靠。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Automation & Medals -->
+            <div class="proj-panel" data-proj-panel="life" hidden>
+              <div class="proj-info">
+                <div class="proj-kicker">CAMPUS AUTOMATION &amp; WARM AESTHETICS</div>
+                <h3>把繁琐事务变简单，也把成就感具象化</h3>
+                <p>工作板块克制商务、娱乐板块治愈活泼，用一套系统兼顾效率与情绪价值：</p>
+                <ul class="proj-list">
+                  <li><strong>🎓 综测与成绩智算中心</strong>：极简三步向导自动核算单学期/学年绩点与挂科补考规则，一键导出带真实公式的美化 Excel 与规范 Word 备查表。</li>
+                  <li><strong>📝 作业一键收缴与查漏</strong>：支持整班 ZIP 一键拆包归档、规范重命名、未交名单快速核查与礼貌提醒文案复制。</li>
+                  <li><strong>🏅 可升级全息成就勋章墙</strong>：13 枚成就徽章支持<b>青铜 → 白银 → 黄金 → 钻石</b>进阶升级，配合 35 张 3D 水豚噜噜图库轮播与秘密基地树洞。</li>
+                </ul>
+                <div class="proj-stats-row">
+                  <span>公式 Excel / Word 导出</span>
+                  <span>ZIP 自动拆包查漏</span>
+                  <span>13 枚全息可升级勋章</span>
+                  <span>4 套主题皮肤</span>
+                </div>
+              </div>
+              <div class="proj-feature-cards">
+                <div class="mini-feature">
+                  <span class="mf-icon">📊</span>
+                  <h4>自动化报表引擎</h4>
+                  <p>告别通宵手算与核对错位，把几小时的工作压成几分钟。</p>
+                </div>
+                <div class="mini-feature">
+                  <span class="mf-icon">🏅</span>
+                  <h4>全息可升级勋章</h4>
+                  <p>青铜到钻石四阶晋级流光效果，记录每一次坚持。</p>
+                </div>
+                <div class="mini-feature">
+                  <span class="mf-icon">♨️</span>
+                  <h4>噜噜秘密基地</h4>
+                  <p>纯离线数据联动问答、运势签、树洞日记与 35 张 3D 表情轮播。</p>
+                </div>
+                <div class="mini-feature">
+                  <span class="mf-icon">📦</span>
+                  <h4>独立 .exe 打包</h4>
+                  <p>PyInstaller 一键封装，拷贝到任意 Windows 电脑双击即用。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="project-footer-bar">
+            <div class="pf-meta">
+              <strong>已开源脱敏版本 v3.0.0</strong>
+              <span>120+ 模块文件 · 57,500+ 行代码 · 纯本地运行 · 零隐私泄露</span>
+            </div>
+            <div class="pf-actions">
+              <button type="button" class="btn btn-soft" id="openMiniGameBtn">🎮 现场试玩：合成大水豚</button>
+              <a class="btn btn-primary" href="https://github.com/xing-xingyu/capybara-nest" target="_blank" rel="noopener noreferrer">
+                前往 GitHub 查看源码 ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 旗舰作品二：Antigravity 噜噜浅色温泉主题 v1.2 -->
+        <article class="project-shell lulu-theme-card reveal">
+          <div class="lulu-theme-grid">
+            <div class="proj-info">
+              <div class="proj-kicker">OPEN-SOURCE IDE THEME · ANTIGRAVITY SKILL · V1.2</div>
+              <h3>🍊 《Antigravity 噜噜浅色温泉主题 v1.2》</h3>
+              <p>不只写工具，我也顺手给每天并肩作战的 AI IDE 穿上了专属治愈皮肤——基于 MIT 开源架构打造，封装为标准 Antigravity Skill，让写代码的每一分钟都暖呼呼：</p>
+              <ul class="proj-list">
+                <li><strong>🌇 方案 B · 夕阳橘光高透毛玻璃</strong>：深度适配浅色模式 <code>oklch / oklab</code> 容器体系，50% 高透毛玻璃气泡 + 暖阳 3D 水豚背景 + 代码区清透护眼底色。</li>
+                <li><strong>🎭 多场景自动换装 3D 噜噜</strong>：新建对话、写文档、做视频与日常聊天自动淡入切换不同 3D 水豚挂件与小橘子风铃，支持「动效 / 静谧」一键切换。</li>
+                <li><strong>🔔 3 组交互音效 + 35 张 3D 表情包插件</strong>：按钮清脆铃铛、切对话温泉泡泡声、发消息特别叮咚声；内置 <code>lulu-meme</code> 35 张 3D 水豚表情包 MCP 插件。</li>
+              </ul>
+              <div class="proj-stats-row">
+                <span>方案 B 高透玻璃</span>
+                <span>9 项浮动动效</span>
+                <span>3 组交互音效</span>
+                <span>35 张 3D 表情 Skill</span>
+                <span>100% 逐字节无损卸载</span>
+              </div>
+            </div>
+            <div class="lulu-theme-visuals">
+              <figure class="proj-shot" data-preview-src="assets/project/lulu_theme_main.webp" data-preview-title="🍊 Antigravity 噜噜浅色温泉主题 v1.2 · 实景效果">
+                <img src="assets/project/lulu_theme_main.webp" alt="Antigravity 噜噜浅色温泉主题高透玻璃界面" loading="lazy" />
+                <figcaption>方案 B · 夕阳橘光高透毛玻璃 + 3D 表情图库</figcaption>
+              </figure>
+              <figure class="proj-shot" data-preview-src="assets/project/lulu_theme_backdrop.webp" data-preview-title="♨️ 夕阳温泉 3D 水豚主题壁纸原画">
+                <img src="assets/project/lulu_theme_backdrop.webp" alt="夕阳温泉 3D 水豚壁纸原画" loading="lazy" />
+                <figcaption>专属夕阳温泉 3D 水豚主题壁纸</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="project-footer-bar">
+            <div class="pf-meta">
+              <strong>开源主题仓库 · antigravity-lulu-theme</strong>
+              <span>Windows 一键安装 / 逐字节无损还原 · 支持独立离线 preview.html 预览</span>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/xing-xingyu/antigravity-lulu-theme" target="_blank" rel="noopener noreferrer">
+              前往 GitHub 获取主题 ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 旗舰作品三：星海隔空手势粒子（WebGL + MediaPipe 2.0 盛放照片星环版） -->
+        <article class="project-shell lulu-theme-card reveal">
+          <div class="lulu-theme-grid">
+            <div class="proj-info">
+              <div class="proj-kicker">WEBGL GLSL · MEDIAPIPE HANDS · 22,000+ PARTICLES · 3D PHOTO GALAXY</div>
+              <h3>🌌 《星海隔空手势粒子 · 3D 照片星环盛放版》</h3>
+              <p>融合 GitHub 热门隔空手势粒子与 3D 悬浮照片墙理念，以「暖金天文馆 × 繁华星尘礼花」美学深度重构——零外部 3D 库依赖、60fps 秒开，并内嵌星宇精选的 18 张风景/画册/美食大片：</p>
+              <ul class="proj-list">
+                <li><strong>💥 繁华盛放炸开特效</strong>：22,000 颗主星尘与四芒钻石闪耀 + 1,500 颗深空繁星 + 炸开瞬间的双层鎏金冲击波与 400 颗拖尾礼花，配空灵五声音阶竖琴星尘音效。</li>
+                <li><strong>📸 3D 悬浮鎏金照片星环 &amp; 隔空抓图</strong>：✊ 握拳聚拢成「🎄 鎏金星光树 / 🪐 土星 / 🍊 星尘小橘」等 7 大雕塑；🖐️ 张掌（或一键点「💥 繁华炸开」）炸开成 360° 悬浮照片宇宙；👌 捏合双指（或点击照片）把眼前照片<strong>隔空抓到正中央放大特写</strong>，还支持访客临时上传自己的照片！</li>
+                <li><strong>📱 双模零门槛畅玩</strong>：电脑授权摄像头即享 MediaPipe 21 点暖金骨骼隔空操控（画面绝不上传），手机微信不开摄像头也能触屏旋转、一键炸开与抓图赏析。</li>
+              </ul>
+              <div class="proj-stats-row">
+                <span>22,000+ 钻闪粒子</span>
+                <span>双层鎏金冲击波</span>
+                <span>7 大雕塑 × 3D 照片环</span>
+                <span>👌 隔空捏合抓图</span>
+              </div>
+            </div>
+            <div class="lulu-theme-visuals">
+              <figure class="proj-shot" data-preview-src="assets/project/starlight_tree.webp" data-preview-title="🎄 鎏金星光树 · 22,000 颗钻闪粒子与悬浮照片挂饰">
+                <img src="assets/project/starlight_tree.webp" alt="鎏金星光树与悬浮照片挂饰 WebGL 实景" loading="lazy" />
+                <figcaption>聚拢态 · 🎄 鎏金星光树、八芒树冠星与流金照片挂饰</figcaption>
+              </figure>
+              <figure class="proj-shot" data-preview-src="assets/project/starlight_bloom.webp" data-preview-title="💥 繁华炸开 · 3D 悬浮鎏金照片星海盛放瞬间">
+                <img src="assets/project/starlight_bloom.webp" alt="繁华炸开漫天悬浮照片星海 WebGL 实景" loading="lazy" />
+                <figcaption>盛放态 · 💥 繁华炸开成 360° 悬浮照片星海（可隔空抓图放大）</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="project-footer-bar">
+            <div class="pf-meta">
+              <strong>独立开源项目 · starlight-air-gesture v2.0（MIT）</strong>
+              <span>纯静态零依赖 · 支持摄像头隔空手势、自选照片上传与手机触屏畅玩</span>
+            </div>
+            <div class="pf-actions">
+              <a class="btn btn-orange" href="starlight/index.html" target="_blank" rel="noopener noreferrer">💥 立即体验繁华隔空星海 ↗</a>
+              <a class="btn btn-soft" href="https://github.com/xing-xingyu/starlight-air-gesture" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. 影音放映厅 -->
+    <section class="section section-tinted" id="cinema">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">03 · SCREENING ROOM</span>
+          <h2>影音放映厅 · 成长三部曲</h2>
+          <p class="section-sub">按时间顺序收录的 3 支视频：从最初整理 AI 选型避坑，到实测高星 Skill，再到把《水豚小窝》从 0 做到 1。点击即可在页面内直接流畅播放。</p>
+        </div>
+
+        <div class="cinema-grid" id="cinemaGrid" aria-live="polite">
+          <!-- 由 js/main.js 基于 window.XINGYU_DATA.videos 动态渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 《星海来信》AI 灵感画廊 -->
+    <section class="section" id="gallery">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">04 · AI ART GALLERY</span>
+          <h2>《星海来信》AI 典藏画廊</h2>
+          <p class="section-sub">今天刚生成的 33 幅 AI 视觉典藏：包含专属 Vibe Coder 镇馆海报、AI 群星巅峰合影、NanoBanana 高定系列与全球模型单人图鉴。点击任意作品可全屏高清赏析（支持左右滑动）。</p>
+        </div>
+
+        <div class="gallery-toolbar reveal" id="galleryFilters" role="tablist" aria-label="画廊分类筛选">
+          <button type="button" class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">全部典藏 <span class="chip-cnt">33</span></button>
+          <button type="button" class="filter-chip" data-filter="featured" role="tab" aria-selected="false">🌟 专属镇馆 <span class="chip-cnt">1</span></button>
+          <button type="button" class="filter-chip" data-filter="group" role="tab" aria-selected="false">👑 群星巅峰 <span class="chip-cnt">6</span></button>
+          <button type="button" class="filter-chip" data-filter="couture" role="tab" aria-selected="false">✨ 高定典藏 <span class="chip-cnt">7</span></button>
+          <button type="button" class="filter-chip" data-filter="portraits" role="tab" aria-selected="false">🎴 模型图鉴 <span class="chip-cnt">19</span></button>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+          <!-- 由 js/main.js 渲染 33 幅 WebP 画作 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 生活碎片与私藏歌单 -->
+    <section class="section section-tinted" id="life">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">05 · PLAYLIST &amp; DAILY SLICES</span>
+          <h2>生活切片 &amp; 私藏歌单</h2>
+          <p class="section-sub">代码与效率之外，也留一块给慢节奏生活——最近耳机里循环的 12 首歌，和让我觉得人间值得的日常小爱好。</p>
+        </div>
+
+        <!-- 4 大生活爱好切片 -->
+        <div class="hobby-grid reveal">
+          <article class="hobby-card">
+            <span class="hobby-icon">🎧</span>
+            <h3>耳机里的松弛世界</h3>
+            <p>写代码、散步、放空都有不同曲风配着，从海风轻摇滚到华语深情慢歌，音乐是最好的降噪开关。</p>
+          </article>
+          <article class="hobby-card">
+            <span class="hobby-icon">🎮</span>
+            <h3>玩游戏，更爱魔改游戏</h3>
+            <p>遇到喜欢的小游戏总忍不住琢磨手感、特效和平衡性，干脆自己和 AI 一起改出 10 款水豚游乐场。</p>
+          </article>
+          <article class="hobby-card">
+            <span class="hobby-icon">📸</span>
+            <h3>视觉审美与光影收集</h3>
+            <p>喜欢留住有氛围感的画面——不管是暖调胶片质感、精致 UI 细节，还是今天生成的一整套星海画册。</p>
+          </article>
+          <article class="hobby-card">
+            <span class="hobby-icon">🍜</span>
+            <h3>好好干饭，松弛摸鱼</h3>
+            <p>努力赶路的同时也不亏待胃，一顿热乎乎的美食和安静宅家听歌的夜晚，永远是电量满格的秘诀。</p>
+          </article>
+        </div>
+
+        <!-- 近期风景胶片墙（当哥哥投喂风景照后自动点亮展示） -->
+        <div class="scenery-section reveal" id="scenerySection" hidden>
+          <div class="sub-head">
+            <div>
+              <h3>🌅 沿途光影 · 近期风景胶片</h3>
+              <p>抬头撞见的晚霞、山海云雾、建筑几何与璀璨夜色——保留原片画幅，把最近走过的风景定格在这里。</p>
+            </div>
+            <span class="sub-badge" id="sceneryCountBadge">27 帧光影</span>
+          </div>
+          <div class="gallery-toolbar" id="sceneryFilters" role="tablist" aria-label="风景胶片分类筛选">
+            <button type="button" class="filter-chip is-active" data-scenery-filter="all" role="tab" aria-selected="true">全部风景 <span class="chip-cnt">27</span></button>
+            <button type="button" class="filter-chip" data-scenery-filter="nature" role="tab" aria-selected="false">🏔️ 山海云霞 <span class="chip-cnt">9</span></button>
+            <button type="button" class="filter-chip" data-scenery-filter="arch" role="tab" aria-selected="false">🏛️ 建筑几何 <span class="chip-cnt">9</span></button>
+            <button type="button" class="filter-chip" data-scenery-filter="night" role="tab" aria-selected="false">✨ 夜色幻境 <span class="chip-cnt">9</span></button>
+          </div>
+          <div class="scenery-grid" id="sceneryGrid"></div>
+        </div>
+
+        <!-- 美食拍立得墙（当哥哥投喂美食照后自动点亮展示） -->
+        <div class="food-section reveal" id="foodSection" hidden>
+          <div class="sub-head">
+            <div>
+              <h3>🍜 干饭与松弛 · 美食拍立得墙</h3>
+              <p>手机相册里珍藏的人间烟火气，每一口都是认真生活的证明。</p>
+            </div>
+            <span class="sub-badge" id="foodCountBadge">0 张胶片</span>
+          </div>
+          <div class="food-grid" id="foodGrid"></div>
+        </div>
+
+        <!-- 私藏歌单卡片墙 -->
+        <div class="playlist-block reveal">
+          <div class="sub-head">
+            <div>
+              <h3>💿 星宇的「我喜欢的音乐」精选</h3>
+              <p>挑出最近循环最多的 12 首，点击每张卡片右侧可直接跳转听歌，轻快加载不占流量～</p>
+            </div>
+            <div class="playlist-search-wrap">
+              <input type="search" id="songSearch" class="song-search" placeholder="搜歌名 / 歌手 / 心情..." aria-label="搜索私藏歌单" />
+            </div>
+          </div>
+
+          <div class="song-grid" id="songGrid">
+            <!-- 由 js/main.js 动态渲染 12 首私藏歌单 -->
+          </div>
+        </div>
+
+        <!-- 噜噜今日好运签 · 3D 水豚盲盒 -->
+        <div class="fortune-section reveal" id="fortuneSection">
+          <div class="fortune-shell">
+            <div class="fortune-intro">
+              <span class="eyebrow">LUCKY BLIND BOX · 3D LULU</span>
+              <h3>🎴 噜噜今日好运签 · 3D 水豚盲盒</h3>
+              <p>逛到这里不妨歇一歇～点一下按钮，随机拆开 10 款真实 3D 水豚噜噜隐藏盲盒，收下一份今日份的松弛好运和专属签文！</p>
+              <div class="fortune-controls">
+                <button type="button" class="btn btn-orange" id="drawFortuneBtn">🎴 拆一只今日水豚盲盒</button>
+                <span class="fortune-progress" id="fortuneProgress">已收集 0 / 10 款盲盒</span>
+              </div>
+            </div>
+            <div class="fortune-stage">
+              <div class="fortune-card" id="fortuneCard" role="button" tabindex="0" aria-label="点击抽取今日水豚好运签">
+                <div class="fortune-cover" id="fortuneCover">
+                  <img src="assets/img/lulu_avatar.webp" alt="水豚盲盒封面" width="92" height="92" />
+                  <strong>戳我拆盲盒 🍊</strong>
+                  <span>随机掉落 10 款 3D 水豚签文</span>
+                </div>
+                <div class="fortune-result" id="fortuneResult" hidden>
+                  <div class="fortune-img-wrap">
+                    <img id="fortuneImg" src="assets/fortune/f01.webp" alt="今日水豚好运签" />
+                    <span class="fortune-rank" id="fortuneRank">上上签</span>
+                  </div>
+                  <div class="fortune-copy">
+                    <strong id="fortuneTitle">今天的好运浓度超标啦！</strong>
+                    <p id="fortuneDesc"></p>
+                    <span class="fortune-tip" id="fortuneTip"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 客厅手写便利贴留言墙 -->
+    <section class="section" id="guestbook">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">06 · GUESTBOOK WALL</span>
+          <h2>客厅便利贴 · 留下一句话再走吧</h2>
+          <p class="section-sub">不管是路过的老朋友、刚好看到这篇朋友圈的同学，还是同样在摸索 AI 的同路人，都可以贴一张暖心便利贴，告诉我你来过这里～</p>
+        </div>
+
+        <div class="guestbook-layout reveal">
+          <!-- 左侧：写一张便利贴 -->
+          <form class="gb-form" id="gbForm" novalidate>
+            <div class="gb-form-head">
+              <strong>✍️ 写一张暖光便利贴</strong>
+              <span class="gb-mode-pill" id="gbModePill">本地即时上墙 · 已预留云端同步</span>
+            </div>
+
+            <div class="gb-field">
+              <label>选一个小头像</label>
+              <div class="gb-avatar-row" id="gbAvatarRow" role="radiogroup" aria-label="选择留言头像">
+                <button type="button" class="gb-avatar-opt is-active" data-avatar="🦫" aria-checked="true" role="radio">🦫</button>
+                <button type="button" class="gb-avatar-opt" data-avatar="🍊" aria-checked="false" role="radio">🍊</button>
+                <button type="button" class="gb-avatar-opt" data-avatar="🌟" aria-checked="false" role="radio">🌟</button>
+                <button type="button" class="gb-avatar-opt" data-avatar="☕" aria-checked="false" role="radio">☕</button>
+                <button type="button" class="gb-avatar-opt" data-avatar="🎧" aria-checked="false" role="radio">🎧</button>
+                <button type="button" class="gb-avatar-opt" data-avatar="🌿" aria-checked="false" role="radio">🌿</button>
+              </div>
+            </div>
+
+            <div class="gb-row-2">
+              <div class="gb-field">
+                <label for="gbName">怎么称呼你</label>
+                <input type="text" id="gbName" maxlength="18" placeholder="比如：路过的老朋友 / 小林" required />
+              </div>
+              <div class="gb-field">
+                <label for="gbTag">贴个小标签</label>
+                <select id="gbTag">
+                  <option value="路过的老友">👋 路过的老友</option>
+                  <option value="一起学 AI">✨ 一起学 AI</option>
+                  <option value="被水豚圈粉">🦫 被水豚圈粉</option>
+                  <option value="风景同好">🌅 风景同好</option>
+                  <option value="干饭搭子">🍜 干饭搭子</option>
+                  <option value="深夜同路人">🌙 深夜同路人</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="gb-field">
+              <div class="gb-label-row">
+                <label for="gbMsg">想对星宇说的话</label>
+                <span class="gb-char-cnt" id="gbCharCnt">0 / 160</span>
+              </div>
+              <textarea id="gbMsg" rows="4" maxlength="160" placeholder="夸夸作品、聊聊你最近在用什么 AI、推荐一首好听的歌，或者单纯打个招呼都行～" required></textarea>
+            </div>
+
+            <div class="gb-submit-row">
+              <button type="submit" class="btn btn-primary" id="gbSubmitBtn">📌 贴到客厅留言墙</button>
+              <span class="gb-status" id="gbStatus" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <!-- 右侧：便利贴展示墙 -->
+          <div class="gb-wall-wrap">
+            <div class="gb-wall-head">
+              <strong>📌 大家留下的微光</strong>
+              <span class="sub-badge" id="gbCountBadge">3 张便利贴</span>
+            </div>
+            <div class="gb-wall" id="gbWall" aria-live="polite">
+              <!-- 由 js/main.js 渲染迎客便利贴与访客留言 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 温馨尾声 & 互动小橘子彩蛋 -->
+    <section class="section outro-section">
+      <div class="container">
+        <div class="outro-card reveal">
+          <img class="outro-avatar" src="assets/img/lulu_avatar.webp" alt="水豚噜噜" width="76" height="76" />
+          <span class="eyebrow">THANK YOU FOR VISITING</span>
+          <h2>谢谢你来星宇的数字客厅坐坐</h2>
+          <p>
+            这只是一段阶段的记录，故事还在继续更新。如果你也对 AI 协同感兴趣、或者单纯觉得《水豚小窝》和画册好玩，欢迎随时来微信找我聊聊天，也可以送我一颗好运小橘子～
+          </p>
+          <div class="outro-actions">
+            <button type="button" class="btn btn-orange" id="orangeCheerBtn">
+              <span class="btn-orange-icon">🍊</span>
+              <span>送星宇一颗小橘子</span>
+              <b class="cheer-count" id="orangeCheerCount">1</b>
+            </button>
+            <button type="button" class="btn btn-soft" id="copyLinkBtn">📋 复制客厅链接</button>
+            <a class="btn btn-ghost" href="#hero">↑ 回到客厅门口</a>
+          </div>
+          <p class="cheer-toast" id="cheerToast" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>🦫 星宇的数字客厅 · 追上光，成为光</span>
+      <span>Built with ❤️ by 星宇 × Antigravity × Codex</span>
+    </div>
+  </footer>
+
+  <!-- 手机端底部快捷导航栏（微信浏览体验极佳） -->
+  <nav class="mobile-dock" aria-label="移动端快捷导航">
+    <a href="#hero" data-nav="hero"><span>🏠</span><small>首页</small></a>
+    <a href="#story" data-nav="story"><span>✨</span><small>手记</small></a>
+    <a href="#projects" data-nav="projects"><span>🦫</span><small>作品</small></a>
+    <a href="#cinema" data-nav="cinema"><span>🎬</span><small>视频</small></a>
+    <a href="#gallery" data-nav="gallery"><span>🎨</span><small>画廊</small></a>
+    <a href="#life" data-nav="life"><span>🎵</span><small>生活</small></a>
+  </nav>
+
+  <!-- 高清画廊灯箱模态框（支持微信双端触摸左右滑屏） -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="高清图片预览">
+    <div class="lightbox-backdrop" data-lb-close></div>
+    <div class="lightbox-shell">
+      <div class="lightbox-top">
+        <span class="lightbox-counter" id="lbCounter">1 / 33</span>
+        <button type="button" class="lightbox-close" data-lb-close aria-label="关闭大图">✕</button>
+      </div>
+      <div class="lightbox-stage" id="lbStage">
+        <button type="button" class="lb-arrow lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+        <img id="lbImg" src="" alt="" />
+        <button type="button" class="lb-arrow lb-next" id="lbNext" aria-label="下一张">›</button>
+      </div>
+      <div class="lightbox-caption">
+        <div class="lb-cap-head">
+          <span class="lb-cat" id="lbCat"></span>
+          <strong id="lbTitle"></strong>
+        </div>
+        <p id="lbDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 纸刊级长文沉浸阅读器弹窗 -->
+  <div class="essay-modal" id="essayModal" hidden role="dialog" aria-modal="true" aria-labelledby="essayArticleTitle">
+    <div class="essay-backdrop" data-essay-close></div>
+    <div class="essay-sheet">
+      <div class="essay-topbar">
+        <div class="essay-progress-track" aria-hidden="true">
+          <div class="essay-progress-bar" id="essayProgressBar"></div>
+        </div>
+        <div class="essay-topbar-inner">
+          <span class="essay-topbar-label">📖 星宇的深夜长信 · 2026 冬</span>
+          <div class="essay-topbar-right">
+            <span class="essay-pct" id="essayPct">0%</span>
+            <button type="button" class="mg-icon-btn" data-essay-close aria-label="关闭长文阅读器">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="essay-scroll" id="essayScroll">
+        <article class="essay-article">
+          <header class="essay-header">
+            <span class="eyebrow">ISSUE 01 · SPECIAL ESSAY · 追上光，成为光</span>
+            <h2 id="essayArticleTitle">从 02:32 到 05:33，两亿 Token 里的微光：一个普通大学生从 0 到 1 走进 AI 世界的真心话</h2>
+            <p class="essay-dek">写给同样在深夜里摸索、偶尔觉得前路有点难、却依然隐约看见光的朋友。</p>
+            <div class="essay-byline">
+              <img src="assets/img/lulu_avatar.webp" alt="星宇" width="32" height="32" />
+              <span>星宇 · 写于 2026 年冬</span>
+              <span>·</span>
+              <span>约 5 分钟读完</span>
+            </div>
+          </header>
+
+          <figure class="essay-figure">
+            <img src="assets/gallery/full/art_01.webp" alt="独行写代码的我与 AI 伙伴" loading="lazy" />
+            <figcaption>地面是喧嚣的人群，楼梯之下是我和 AI 伙伴们亮着灯的小房间——这也是我最近最真实的状态。</figcaption>
+          </figure>
+
+          <section class="essay-chapter">
+            <h3>一、凌晨两点的手表，和屏幕前不肯熄灭的灯</h3>
+            <p>如果把时间倒回几个月前，我自己大概也不会相信，我会对着电脑屏幕一直待到凌晨三点、甚至凌晨五点半——不是因为赶一份被迫应付的 deadline，而是单纯因为<strong>太想看着脑子里的那个点子，一点点活过来</strong>。</p>
+            <p>翻手机相册的时候，我自己都被这几张随手拍下的照片震了一下。十二月的冬夜特别静，宿舍外头只有零度上下的风，电脑电源键亮着一圈暖橘色的光。手腕上的手表在 <strong>02:32</strong> 亮了一次，在 <strong>03:09</strong> 震着提醒我「该睡了，睡个好觉」，到了 <strong>03:50</strong> 又劝了我一遍。</p>
+
+            <div class="essay-pair">
+              <figure class="essay-figure">
+                <img src="assets/essay/essay_0232.webp" alt="凌晨 02:32 分屏三开协作实拍" loading="lazy" />
+                <figcaption>凌晨 02:32：左屏跑着多智能体开发小分队，右屏同时开着 Codex 与 Antigravity 一起推敲方案。</figcaption>
+              </figure>
+              <figure class="essay-figure">
+                <img src="assets/essay/essay_0309.webp" alt="凌晨 03:09 手表提醒该睡了" loading="lazy" />
+                <figcaption>凌晨 03:09：手表已经开始劝我「该睡了」，屏幕里刚好完成 9 个核心模块的逐字节同步。</figcaption>
+              </figure>
+            </div>
+
+            <p>很多时候，大家看到别人做出一个完整的软件、一套漂亮的主题、或者一个个人网站，第一反应往往是「大神」「天赋异禀」。但其实点开背后的时间线，根本没有什么一夜顿悟的神话——<strong>不过是一个很普通的大学生，在一次次报错、推翻、重来里，咬着牙多坚持了那么几十分钟</strong>。</p>
+          </section>
+
+          <section class="essay-chapter">
+            <h3>二、从 0 到 1：我最初也觉得，前沿 AI 离自己很远</h3>
+            <p>说句特别接地气的话，刚开始接触 AI 那会儿，我和绝大多数人一模一样。打开对话框，问一句「这段代码怎么报错了」「帮我写个大纲」，复制粘贴，关掉网页。那时候我觉得 AI 顶多算一个「回答更顺口的搜索引擎」，甚至偶尔它一本正经胡说八道的时候，我还会嫌它帮倒忙，不如自己熬夜硬啃。</p>
+            <p>真正让我推开新世界大门的，是一次很具体的挫败。那阵子我被一堆又琐碎、又磨人的重复活缠得喘不过气——各种表格核对、算分、收文件查漏、再加上自己想做的小工具，光靠自己一行一行敲，天天晚睡不说，效率低到让人怀疑人生。</p>
+            <p>我开始逼着自己停下来想一件事：<strong>是不是不是 AI 不够强，而是我根本还没学会怎么和它真正合作？</strong></p>
+            <p>从那天起，我开始笨拙地从 0 学起。先是系统对比不同模型的脾气——谁擅长写长架构、谁适合做严谨审计、谁性价比高到离谱；接着学会不再丢一句含糊的「帮我做个页面」，而是像写需求文档一样，把目标、边界、审美风格、验收标准一条条讲清；再后来，我接触到了 Skill、MCP、命令行代理，甚至学会了把几个 AI 编成一个真正的「开发小分队」。</p>
+
+            <figure class="essay-figure">
+              <img src="assets/essay/essay_squad.webp" alt="多智能体开发小分队协作看板" loading="lazy" />
+              <figcaption>第一次亲眼看着「小鲸鱼（DeepSeek）」「小Q（Codex）」「反重力（Antigravity）」在看板里各司其职——有人开发、有人只读审查、有人专门找 Bug，那种震撼一辈子忘不掉。</figcaption>
+            </figure>
+
+            <p>那一刻我突然明白：<strong>从 0 到 1 最难跨过去的，从来不是技术门槛，而是心态上那句「算了，那都是高手才玩的东西」。</strong>只要你肯花两个晚上认真去摸它的脾气，那扇门其实一直虚掩着，轻轻一推就开了。</p>
+          </section>
+
+          <section class="essay-chapter">
+            <h3>三、AI 到底给我的生活带来了什么？</h3>
+            <p>最直观的答案，是<strong>把被琐碎吞掉的时间，重新还给了生活</strong>。</p>
+            <p>以前需要反复核对好几个小时的表格计算与文件查漏，现在写进《水豚小窝》之后，几分钟就能算得清清楚楚，还能一键导出带公式的规范报表；以前遇到一个想做的灵感，光是配环境、写样板代码就能把热情磨掉一大半，现在却能在几天之内，把脑海里的 10 款休闲小游戏、四级艾宾浩斯词库、IDE 温泉主题，甚至你此刻正在浏览的这间数字客厅，全部亲手落地。</p>
+
+            <figure class="essay-figure">
+              <img src="assets/essay/essay_0350.webp" alt="凌晨 03:50 水豚小窝首页点亮瞬间" loading="lazy" />
+              <figcaption>凌晨 03:50，《水豚小窝》新版本终于稳稳跑通。屏幕顶上刚好刷出今日一句：「如果生活递给你一颗酸橘子，水豚选择先顶在头上当装饰，等心情好了再慢慢剥开。」</figcaption>
+            </figure>
+
+            <p>还有一件事，我特别想分享给每一个还在犹豫「学生党用 AI 会不会很贵」的同学——看看下面这张真实的后台账单吧。</p>
+
+            <div class="essay-pair">
+              <figure class="essay-figure">
+                <img src="assets/essay/essay_200m.webp" alt="两亿 Token 仅花费 13.67 元的后台记录" loading="lazy" />
+                <figcaption>1,324 次请求、整整 200,792,689（两亿！）Token，总消费居然只要 ¥13.67——不到一杯奶茶的钱，撑起了整个扩展引擎的打磨。</figcaption>
+              </figure>
+              <figure class="essay-figure">
+                <img src="assets/essay/essay_quota2.webp" alt="Gemini 周限额跑到仅剩 2%" loading="lazy" />
+                <figcaption>另一边，把主力模型一路用到周限额仅剩 2%。这不是消耗，而是一场把好奇心燃烧到底的过瘾体验。</figcaption>
+              </figure>
+            </div>
+
+            <p><strong>两亿个 Token，十三块六毛七。</strong>放在五年前，哪怕雇一支小型研发团队，也很难想象一个在校大学生能用一杯奶茶的成本，去反复试验几十种界面方案、给小游戏打磨十阶技能特效、给自己的代码做全套自动化审计。AI 带来的不只是效率，更是一种前所未有的<strong>「创造平权」</strong>——它让没有背景、没有资金、只有一个奇思妙想的普通人，第一次拥有了把梦想做出来的杠杆。</p>
+          </section>
+
+          <section class="essay-chapter">
+            <h3>四、写给同路人：普通人怎么用 AI，才算用得清醒又聪明？</h3>
+            <p>折腾了这么多夜，我也踩过不少坑。如果身边的朋友问我「我现在想开始用 AI，该怎么用、怎么避坑」，下面这 4 条是我最想掏心窝分享的真心话：</p>
+
+            <div class="essay-tips-grid">
+              <div class="essay-tip-card">
+                <span class="et-num">01</span>
+                <h4>别从宏大概念开始，先挑一件最烦的小事</h4>
+                <p>不要一上来就去收藏几百篇「AI 秘籍」。先找一件你这周最头疼的事——整理一份乱糟糟的笔记、做一份清晰的 PPT、或者修一个卡了一下午的报错，带着真实问题去和它聊，你一晚上学到的东西，比看十天教程都多。</p>
+              </div>
+              <div class="essay-tip-card">
+                <span class="et-num">02</span>
+                <h4>把「想要什么」说清楚，比背神级咒语更重要</h4>
+                <p>AI 最怕的不是任务难，而是需求模糊。试着把你的背景、目标、不要什么、以及你心里的参考样子告诉它。你会惊讶地发现，当你能把问题向 AI 讲明白的时候，你自己其实也已经把问题看透了一半。</p>
+              </div>
+              <div class="essay-tip-card">
+                <span class="et-num">03</span>
+                <h4>学会分工配合，而不是把所有压力丢给一个模型</h4>
+                <p>不同 AI 各有长板：有的审美和统筹极强，有的擅长冷静查漏补缺，有的跑批量代码又快又省钱。像带一个小团队一样，让「写的人」和「审的人」分开，质量会直接上一个台阶。</p>
+              </div>
+              <div class="essay-tip-card is-highlight">
+                <span class="et-num">04</span>
+                <h4>永远把 AI 当「外骨骼」，绝不当「替身」</h4>
+                <p>这是最重要的一条。如果连它写的代码为什么能跑、方案为什么好都不去弄懂，那 AI 越强大，我们就越脆弱。<strong>底层的专业知识、拆解问题的逻辑、以及判断什么是「好作品」的审美眼光，必须稳稳长在自己身上。</strong>你手握方向盘，它才是最好的加速器。</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="essay-chapter">
+            <h3>五、尾声：气温 1° 的 05:33，追上光，然后成为光</h3>
+            <p>最后这一张，是我特别舍不得删的照片。十二月十一日周五，外面的气温降到了 <strong>1°</strong>，手表走到 <strong>05:33:27</strong>，表盘左上角写着：<strong>日出 07:27</strong>。</p>
+
+            <div class="essay-pair">
+              <figure class="essay-figure">
+                <img src="assets/essay/essay_0533.webp" alt="气温 1° 凌晨 05:33:27 手表实拍" loading="lazy" />
+                <figcaption>12 月 11 日 05:33:27，气温 1°。键盘还亮着微光，再过不到两小时，天就要亮了。</figcaption>
+              </figure>
+              <figure class="essay-figure">
+                <img src="assets/scenery/full/scenery_03.webp" alt="破云之光丁达尔时刻实景" loading="lazy" />
+                <figcaption>我镜头里拍下的一束破云阳光——不管云层曾经有多厚，光总会找到缝隙落下来。</figcaption>
+              </figure>
+            </div>
+
+            <p>我并不提倡大家像我这样常常熬到天快亮（真的要好好睡觉呀！）。我只是想借这几张略带手抖、并不完美的照片，跟每一个看到这里的老朋友、新朋友说一句：</p>
+            <blockquote class="essay-closing-quote">
+              这个时代的变化确实快得让人偶尔发慌，但请千万别因为觉得自己起步晚、基础弱，就站在门外不敢伸手。<br />
+              你不需要一开始就什么都懂。从解决第一个小麻烦开始，从弄懂第一段逻辑开始，从带着真诚与好奇按下第一个回车键开始——<br />
+              <strong>慢慢靠近这束光，借着它的温度去放大你的热爱；总有一天，你也会带着自己打磨出来的作品，成为照亮别人的一束光。</strong>
+            </blockquote>
+            <p class="essay-sign">感谢你花五分钟读完这篇深夜碎碎念。愿我们都能守住清醒与热忱，在 AI 的时代里，活出更有温度、也更自由的自己。<br />—— 星宇 · 2026 冬</p>
+          </section>
+
+          <footer class="essay-footer">
+            <button type="button" class="btn btn-orange" id="essayCheerBtn">🍊 读完啦，送星宇一颗小橘子</button>
+            <button type="button" class="btn btn-soft" id="essayCopyBtn">📋 分享这篇长信</button>
+            <button type="button" class="btn btn-ghost" data-essay-close>回到客厅继续逛</button>
+            <p class="essay-footer-toast" id="essayToast" role="status" aria-live="polite"></p>
+          </footer>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- 微信友好迷你试玩游戏弹窗：《合成大水豚》 -->
+  <div class="mini-game-modal" id="miniGameModal" hidden role="dialog" aria-modal="true" aria-label="合成大水豚迷你试玩">
+    <div class="mg-backdrop" data-mg-close></div>
+    <div class="mg-dialog">
+      <div class="mg-header">
+        <div class="mg-title-wrap">
+          <strong>🦫 合成大水豚 · 微信迷你试玩</strong>
+          <small>点击或拖动落位，相同水豚碰一碰就进化！</small>
+        </div>
+        <div class="mg-top-btns">
+          <button type="button" class="mg-icon-btn" id="mgMuteBtn" aria-label="切换游戏音效" title="开关音效">🔊</button>
+          <button type="button" class="mg-icon-btn" id="mgRestartBtn" aria-label="重新开始" title="重开一局">↻</button>
+          <button type="button" class="mg-icon-btn" data-mg-close aria-label="关闭试玩">✕</button>
+        </div>
+      </div>
+      <div class="mg-hud">
+        <div class="mg-stat"><span>当前得分</span><strong id="mgScore">0</strong></div>
+        <div class="mg-stat"><span>最高纪录</span><strong id="mgBest">0</strong></div>
+        <div class="mg-stat"><span>下一个</span><strong id="mgNextLabel">🍊 小橘子</strong></div>
+      </div>
+      <div class="mg-stage">
+        <canvas id="miniGameCanvas" width="380" height="480"></canvas>
+        <div class="mg-gameover" id="mgOver" hidden>
+          <div class="mg-over-card">
+            <span class="mg-over-emoji">♨️</span>
+            <h4>温泉池装满啦！</h4>
+            <p>本局得分 <strong id="mgFinalScore">0</strong> 分</p>
+            <button type="button" class="btn btn-orange" id="mgReplayBtn">再来一局 🍊</button>
+          </div>
+        </div>
+      </div>
+      <div class="mg-chain" aria-label="合成进化路线">
+        <span>🍊</span>›<span>🍋</span>›<span>🥚</span>›<span>🧸</span>›<span>🦫</span>›<span>🎀</span>›<span>👑</span>›<span>🌟</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彩蛋漂浮粒子层 -->
+  <div class="cheer-layer" id="cheerLayer" aria-hidden="true"></div>
+
+  <script src="data/site_data.js"></script>
+  <script src="js/mini_game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
