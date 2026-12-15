@@ -430,9 +430,12 @@
   }
 
   let audio, master, sound = true;
+  const effects = {
+    burst: 'playBloom', gather: 'playGather', photo: 'playGrab', release: 'playRelease', shape: 'playMorph'
+  };
   const scores = {
     burst: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24],
-    gather: [12, 7, 4, 0, -12], photo: [16, 23], shape: [9, 14, 19]
+    gather: [12, 7, 4, 0, -12], photo: [16, 23], release: [19, 12, 7], shape: [9, 14, 19]
   };
   function unlock() {
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -449,9 +452,12 @@
       updateSound();
     }
   }
-  for (const event of ['pointerdown', 'keydown', 'click']) document.addEventListener(event, unlock, true);
+  if (!window.StarlightAudio) {
+    for (const event of ['pointerdown', 'keydown', 'click']) document.addEventListener(event, unlock, true);
+  }
 
   function play(kind) {
+    if (window.StarlightAudio) return window.StarlightAudio[effects[kind]]();
     if (!sound || !master) return;
     const start = audio.currentTime;
     scores[kind].forEach((note, index) => {
@@ -470,11 +476,13 @@
     });
   }
   function updateSound() {
+    byId('soundBtn').classList.toggle('is-active', sound);
     byId('soundBtnIcon').textContent = sound ? '🔊' : '🔇';
     byId('soundBtn').setAttribute('aria-pressed', sound);
     if (master) master.gain.setTargetAtTime(Number(sound), audio.currentTime, 0.008);
   }
   function toggleSound() {
+    if (window.StarlightAudio) return window.StarlightAudio.toggle();
     sound = !sound;
     unlock();
     updateSound();
@@ -514,6 +522,7 @@
     focused = -1;
     focus.hidden = true;
     layer.inert = false;
+    play('release');
     previousFocus?.focus({ preventScroll: true });
   }
 

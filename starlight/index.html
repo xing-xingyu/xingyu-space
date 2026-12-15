@@ -31,9 +31,13 @@
         <span class="btn-ico" aria-hidden="true">✋</span>
         <span id="cameraBtnLabel">开启隔空手势</span>
       </button>
-      <button type="button" class="pill-btn" id="soundBtn" aria-pressed="true" title="开关空灵星尘音效">
+      <button type="button" class="pill-btn is-active" id="bgmTrackBtn" title="切换浪漫背景音乐">
+        <span aria-hidden="true">🎹</span>
+        <span id="bgmTrackLabel">星空钢琴</span>
+      </button>
+      <button type="button" class="pill-btn is-active" id="soundBtn" aria-pressed="true" title="开关浪漫音乐与音效">
         <span id="soundBtnIcon" aria-hidden="true">🔊</span>
-        <span>音效</span>
+        <span>音乐</span>
       </button>
       <button type="button" class="pill-btn is-active" id="autoBtn" aria-pressed="true" title="开关自动巡航旋转">
         <span aria-hidden="true">✦</span>
@@ -135,6 +139,7 @@
   </footer>
 
   <script src="photos_manifest.js"></script>
+  <script src="audio.js"></script>
   <script src="engine.js"></script>
   <script src="gesture.js"></script>
 </body>
