@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2306070d'/><circle cx='32' cy='32' r='11' fill='%23f2a256'/><ellipse cx='32' cy='32' rx='26' ry='8' fill='none' stroke='%23ffe3b3' stroke-width='2.5' transform='rotate(-22 32 32)'/></svg>" />
   <title>星海隔空手势粒子 · 3D 照片星环盛放版</title>
   <meta name="description" content="最高 45,000 颗逐粒子真彩 WebGL 星尘 × 9 大精修 3D 造型（含小王子与玫瑰、真彩圣诞树、漫天烟花、水豚小橘）× 3D 悬浮鎏金照片星环 × 电影级调参面板 × MediaPipe 隔空手势。" />
-  <link rel="stylesheet" href="style.css?v=20261218a" />
+  <link rel="stylesheet" href="style.css?v=20261218f" />
 </head>
 <body>
   <!-- 动态星云极光薄雾 + 夜空浪漫流星雨底层画布 -->
@@ -33,6 +33,14 @@
       <button type="button" class="pill-btn pill-primary" id="cameraBtn" aria-pressed="false">
         <span class="btn-ico" aria-hidden="true">✋</span>
         <span id="cameraBtnLabel">开启隔空手势</span>
+      </button>
+      <button type="button" class="pill-btn" id="pureModeBtn" aria-pressed="false" title="一键切换无照片纯粒子殿堂模式">
+        <span aria-hidden="true">✨</span>
+        <span>纯粒子</span>
+      </button>
+      <button type="button" class="pill-btn" id="flashQuickBtn" title="一键循环切换全屏星光闪烁模式">
+        <span aria-hidden="true">🌟</span>
+        <span id="flashQuickLabel">闪烁</span>
       </button>
       <button type="button" class="pill-btn" id="tuneToggleBtn" aria-expanded="false" title="展开粒子光效与背景调参面板">
         <span aria-hidden="true">🎛️</span>
@@ -126,6 +134,26 @@
           <div class="tune-row"><label for="tuneMeteors">浪漫流星雨频率</label><output id="valMeteors">65%</output></div>
           <input type="range" id="tuneMeteors" min="0" max="1.5" step="0.05" value="0.65" />
 
+          <div class="tune-row"><label for="tuneWonders">🪐 展开奇观（星球/星瓶）</label><output id="valWonders">100%</output></div>
+          <input type="range" id="tuneWonders" min="0" max="1.8" step="0.05" value="1.0" />
+
+          <div class="tune-row"><label for="tuneOrbits">💫 3D 发光星轨浓度</label><output id="valOrbits">100%</output></div>
+          <input type="range" id="tuneOrbits" min="0" max="1.8" step="0.05" value="1.0" />
+
+          <div class="tune-row"><label for="tuneRainbow">🌈 极光虹彩流光</label><output id="valRainbow">0%</output></div>
+          <input type="range" id="tuneRainbow" min="0" max="1" step="0.05" value="0" />
+
+          <div class="tune-row"><label for="tuneVortex">🌀 银河漩涡星风</label><output id="valVortex">0%</output></div>
+          <input type="range" id="tuneVortex" min="0" max="1.5" step="0.05" value="0" />
+
+          <div class="tune-row"><label for="tuneFlashMode">🌟 全屏星光闪烁</label></div>
+          <select id="tuneFlashMode" class="tune-select" aria-label="全屏星光闪烁档位">
+            <option value="off" selected>关闭闪烁（静谧柔光）</option>
+            <option value="diamond">💎 温柔钻石呼吸闪</option>
+            <option value="aurora">🌌 极光幻彩流光闪</option>
+            <option value="party">💥 漫天星爆狂欢闪</option>
+          </select>
+
           <div class="tune-row"><label for="tuneMusicReact">🎵 音乐律动联动</label><output id="valMusicReact">85%</output></div>
           <input type="range" id="tuneMusicReact" min="0" max="1.5" step="0.05" value="0.85" />
         </div>
@@ -195,6 +223,7 @@
         <div class="tune-group">
           <span class="tune-kicker">一键大片 · SHOW &amp; PHOTO</span>
           <button type="button" class="tune-action-btn tune-hero-btn" id="salvoBtn">🎇 浪漫礼花三连放</button>
+          <button type="button" class="tune-action-btn" id="vortexBtn">🌀 掀起银河漩涡星风</button>
           <button type="button" class="tune-action-btn" id="showModeBtn">🎬 开启自动漫游展演</button>
 
           <div class="tune-row"><label for="tuneShowInterval">自动换造型间隔</label><output id="valShowInterval">10s</output></div>
@@ -266,10 +295,14 @@
   <!-- 底部毛玻璃控制舱 -->
   <footer class="hud-bottom" id="hudBottom">
     <div class="dock-shell">
-      <!-- 第一行：9 大真彩 3D 雕塑形态 -->
+      <!-- 第一行：13 大真彩 3D 雕塑形态（横向丝滑滚动 / 桌面优雅排布） -->
       <div class="dock-row shape-row" role="tablist" aria-label="切换 3D 星海形态">
         <button type="button" class="chip-btn is-active" data-shape="tree" role="tab" aria-selected="true">🎄 鎏金星树</button>
         <button type="button" class="chip-btn" data-shape="prince" role="tab" aria-selected="false">🌹 小王子与玫瑰</button>
+        <button type="button" class="chip-btn" data-shape="butterfly" role="tab" aria-selected="false">🦋 幻彩星蝶</button>
+        <button type="button" class="chip-btn" data-shape="castle" role="tab" aria-selected="false">🏰 星光城堡</button>
+        <button type="button" class="chip-btn" data-shape="landscape" role="tab" aria-selected="false">⛰️ 千里江山</button>
+        <button type="button" class="chip-btn" data-shape="moon" role="tab" aria-selected="false">🌙 月下星河</button>
         <button type="button" class="chip-btn" data-shape="fireworks" role="tab" aria-selected="false">🎆 漫天烟花</button>
         <button type="button" class="chip-btn" data-shape="saturn" role="tab" aria-selected="false">🪐 土星光环</button>
         <button type="button" class="chip-btn" data-shape="galaxy" role="tab" aria-selected="false">🌌 银河旋臂</button>
@@ -309,10 +342,10 @@
     </div>
   </footer>
 
-  <script src="photos_manifest.js?v=20261218d"></script>
-  <script src="audio.js?v=20261218d"></script>
-  <script src="engine.js?v=20261218d"></script>
-  <script src="effects.js?v=20261218d"></script>
-  <script src="gesture.js?v=20261218d"></script>
+  <script src="photos_manifest.js?v=20261218f"></script>
+  <script src="audio.js?v=20261218f"></script>
+  <script src="engine.js?v=20261218f"></script>
+  <script src="effects.js?v=20261218f"></script>
+  <script src="gesture.js?v=20261218f"></script>
 </body>
 </html>
