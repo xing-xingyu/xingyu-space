@@ -871,17 +871,32 @@
 
   function placePhotos(zoom) {
     if (!cards.length) return;
+    const totalCards = cards.length;
+    const multiRing = totalCards > 12;
+    const densityScale = multiRing ? clamp(1 - (totalCards - 12) * 0.012, 0.74, 1) : 1;
     const expansion = effExpansion;
-    const radius = 0.94 * (1 + 1.3 * expansion);
+    const baseRadius = 0.94 * (1 + (multiRing ? 1.48 : 1.3) * expansion);
     let best = -Infinity;
     cards.forEach((card, index) => {
-      const phase = index * tau / cards.length + PI / 2;
-      const level = 0.39 * sin(phase * 2 + 0.5) + (index % 2 ? 0.23 : -0.23);
-      const up = level * (1 + expansion * 0.08) + 0.025 * sin(clock + phase);
+      let radius = baseRadius, phase, level;
+      if (multiRing) {
+        // 超过 12 张（如 30 张）时自动启用三层错落立体星河环，互不遮挡、层次绝美
+        const tier = index % 3;
+        const perTier = Math.ceil(totalCards / 3);
+        const slot = Math.floor(index / 3);
+        phase = (slot + tier * 0.34) * tau / perTier + PI / 2;
+        const tierY = tier === 0 ? 0.56 : tier === 1 ? 0.0 : -0.56;
+        level = tierY + 0.14 * sin(phase * 2 + tier * 1.4);
+        radius = baseRadius * (tier === 1 ? 1.08 : 0.94);
+      } else {
+        phase = index * tau / totalCards + PI / 2;
+        level = 0.39 * sin(phase * 2 + 0.5) + (index % 2 ? 0.23 : -0.23);
+      }
+      const up = level * (1 + expansion * 0.14) + 0.025 * sin(clock + phase);
       const { horizontal, vertical, perspective, back } = project(radius * cos(phase), up, radius * sin(phase), zoom);
       const depth = clamp(0.5 + back / (2 * radius), 0, 1);
-      const size = (0.62 + 0.5 * expansion) * Math.sqrt(perspective * smooth.zoom);
-      const tilt = 7 * sin(phase * 3 + clock * 0.32);
+      const size = (0.62 + 0.5 * expansion) * densityScale * Math.sqrt(perspective * smooth.zoom);
+      const tilt = 6.5 * sin(phase * 3 + clock * 0.32);
       card.style.transform = `translate3d(${horizontal / density}px, ${vertical / density}px, 0) translate(-50%, -50%) scale(${size}) rotateZ(${tilt}deg)`;
       card.style.opacity = 0.27 + 0.73 * depth ** 1.6;
       card.style.zIndex = Math.round(3000 + back * 1000);
