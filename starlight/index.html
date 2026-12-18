@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23020309'/><circle cx='32' cy='32' r='11' fill='%23f2a256'/><ellipse cx='32' cy='32' rx='26' ry='8' fill='none' stroke='%23ffe3b3' stroke-width='2.5' transform='rotate(-22 32 32)'/></svg>" />
   <title>星海隔空手势粒子 · 3D 照片星环盛放版</title>
   <meta name="description" content="最高 45,000 颗逐粒子真彩 WebGL 星尘 × 18 大精修 3D 造型 × 深空黑曜石 3D 照片展 × 星海文字秀 × MediaPipe 双手隔空手势。" />
-  <link rel="stylesheet" href="style.css?v=20261218i" />
+  <link rel="stylesheet" href="style.css?v=20261218j" />
 </head>
 <body>
   <!-- 动态星云极光薄雾 + 夜空浪漫流星雨底层画布 -->
@@ -19,8 +19,17 @@
   <!-- WebGL 最高 45,000 颗逐粒子真彩星尘 + 冲击波 + 礼花拖尾层 -->
   <canvas id="starCanvas" aria-label="星海隔空手势 3D 粒子画布"></canvas>
 
-  <!-- 3D 悬浮黑曜石照片星环·前景层（与 WebGL 3D 相机矩阵实时同步投影） -->
+  <!-- 3D 悬浮黑曜石照片星环·中景层（位于主粒子之上、夹层星光之下） -->
+  <div class="photo-layer photo-layer-mid" id="photoLayerMid" aria-hidden="true"></div>
+
+  <!-- ✨ 照片夹层穿插闪烁星尘与四角钻石星芒层（在中排与前排照片之间流动！） -->
+  <canvas id="midSparkCanvas" class="spark-layer spark-layer-mid" aria-hidden="true"></canvas>
+
+  <!-- 3D 悬浮黑曜石照片星环·前景主层（最靠前的清晰主角照片） -->
   <div class="photo-layer" id="photoLayer" aria-label="悬浮 3D 照片星海"></div>
+
+  <!-- ✨ 极轻近景飘过柔光星点层（不挡画面、营造真正泡在星河里的 3D 镜头纵深！） -->
+  <canvas id="frontSparkCanvas" class="spark-layer spark-layer-front" aria-hidden="true"></canvas>
 
   <!-- 顶部极简天文馆 HUD -->
   <header class="hud-top" id="hudTop">
@@ -457,11 +466,11 @@
     </div>
   </footer>
 
-  <script src="photos_manifest.js?v=20261218i"></script>
-  <script src="audio.js?v=20261218i"></script>
-  <script src="engine.js?v=20261218i"></script>
-  <script src="effects.js?v=20261218i"></script>
-  <script src="poetry.js?v=20261218i"></script>
-  <script src="gesture.js?v=20261218i"></script>
+  <script src="photos_manifest.js?v=20261218j"></script>
+  <script src="audio.js?v=20261218j"></script>
+  <script src="engine.js?v=20261218j"></script>
+  <script src="effects.js?v=20261218j"></script>
+  <script src="poetry.js?v=20261218j"></script>
+  <script src="gesture.js?v=20261218j"></script>
 </body>
 </html>
