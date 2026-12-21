@@ -28,6 +28,8 @@ html, body {
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -746,36 +748,104 @@ body.is-zen .hud-bottom {
 
 @media (max-width: 720px) {
   .hud-top {
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 8px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    pointer-events: auto;
   }
 
-  .brand-copy small {
+  .hud-top::-webkit-scrollbar {
     display: none;
   }
 
   .brand-pill {
-    padding: 7px 12px 7px 10px;
+    display: none;
+  }
+
+  .top-actions {
+    width: auto;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .pill-btn {
-    padding: 7px 10px;
-    font-size: 12px;
+    padding: 5px 9px;
+    font-size: 11px;
+    line-height: 1.2;
+    gap: 4px;
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .cam-pip {
-    width: 144px;
-    right: 12px;
-    top: calc(58px + env(safe-area-inset-top, 0px));
+    width: 126px;
+    right: 10px;
+    top: calc(50px + env(safe-area-inset-top, 0px));
+  }
+
+  .hud-bottom {
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
   .dock-shell {
-    padding: 10px 10px;
-    border-radius: 20px;
+    padding: 7px 9px;
+    border-radius: 16px;
+    gap: 6px;
+    background: rgba(12, 12, 20, 0.62);
   }
 
   .chip-btn {
-    padding: 6px 10px;
-    font-size: 12px;
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+
+  .meta-row {
+    padding-top: 6px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .meta-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .album-group,
+  .palette-group,
+  .action-group {
+    flex-wrap: nowrap;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .album-chip {
+    padding: 4px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .swatch {
+    width: 22px;
+    height: 22px;
+    padding: 2px;
+  }
+
+  .burst-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .dock-hint {
@@ -1407,16 +1477,38 @@ body.is-zen .poetry-stage {
     left: 10px;
     right: 10px;
     width: auto;
-    top: calc(92px + env(safe-area-inset-top, 0px));
-    bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+    top: calc(50px + env(safe-area-inset-top, 0px));
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   }
 
   .poetry-stage {
-    bottom: calc(206px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px));
     width: calc(100vw - 20px);
   }
 
   .poetry-card {
-    padding: 10px 13px 8px;
+    padding: 6px 12px 5px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(8, 9, 18, 0.42), rgba(6, 7, 14, 0.56));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-color: rgba(255, 220, 168, 0.18);
+  }
+
+  .poetry-line {
+    font-size: 13px;
+    line-height: 1.45;
+    min-height: 1.45em;
+    letter-spacing: 0.04em;
+  }
+
+  .poetry-bar {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .poetry-mini-btn {
+    padding: 2px 7px;
+    font-size: 10.5px;
   }
 }
