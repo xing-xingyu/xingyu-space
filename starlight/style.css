@@ -1412,7 +1412,7 @@ body.is-zen .poetry-stage {
   }
 
   .poetry-stage {
-    bottom: calc(152px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(206px + env(safe-area-inset-bottom, 0px));
     width: calc(100vw - 20px);
   }
 
