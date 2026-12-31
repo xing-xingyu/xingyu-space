@@ -1,6 +1,6 @@
 /**
  * 2027 跨年有声星海来信 · 电影级全套音效 & 真实钢琴 BGM + 宇诺人声混音引擎
- * 1) 真实电影温暖钢琴原声（audio/bgm/piano_warm.mp3 / cinematic_warm.mp3）无缝循环，
+ * 1) 真实电影温暖钢琴原声（audio/bgm/piano_warm.mp3）无缝循环，
  *    加载失败时自动回退 Web Audio 原创星空钢琴/八音盒/竖琴，100% 永不静音；
  * 2) 预解码 9 套专业影视级真实音效 MP3（audio/sfx/*.mp3，iOS/微信全兼容零延迟并发播放），
  *    带 Web Audio 合成兜底：小羊踏星、光门蓄力呼啸、2027 电影冲击低音、双层烟花爆裂、
@@ -63,7 +63,7 @@ window.NY2027Audio = (() => {
 
   document.addEventListener('WeixinJSBridgeReady', ensureContext);
   let voiceSrc = '';
-  let bgmSrc = 'audio/bgm/piano_warm.mp3';
+  const bgmSrc = 'audio/bgm/piano_warm.mp3';
 
   let muted = false;
   let bgmPlaying = false;
@@ -230,9 +230,6 @@ window.NY2027Audio = (() => {
   function init(options = {}) {
     voiceSrc = options.voiceSrc || '';
     onStateChange = options.onStateChange || null;
-    bgmSrc = (options.fallbackBgm === 'harp')
-      ? 'audio/bgm/cinematic_warm.mp3'
-      : 'audio/bgm/piano_warm.mp3';
 
     // 初始化真实电影钢琴 BGM
     bgmEl = new Audio();

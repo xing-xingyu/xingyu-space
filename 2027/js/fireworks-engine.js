@@ -2,8 +2,25 @@ window.NY2027Fireworks = (() => {
   'use strict';
   const {sin,cos,exp,sqrt,random:rand,PI}=Math, tau=PI*2;
   const clamp=x=>Math.max(0,Math.min(1,x));
-  const gold='#ffebc2',pink='#ffd6e4',ice='#c4eaff',amber='#ffd089',white='#f2f7ff';
-  const colors=[gold,pink,ice,amber,white,white];
+  const pink='#ff8ec4',peach='#ffa07a',gold='#ffd98a',ice='#78dcff',
+    lilac='#c59bff',mint='#7effdc',rose='#ff6e9c',white='#fff4dc';
+  const colors=[pink,peach,gold,ice,lilac,mint,rose,white];
+  // Bound the sprite cache to 17 shades per gradient.
+  function ramp(a,b,c){
+    const shades=Array.from({length:17},(_,i)=>{
+      const from=i<8?a:b,to=i<8?b:c,k=i<8?i/8:(i-8)/8;
+      return '#'+[1,3,5].map(j=>{
+        const x=parseInt(from.slice(j,j+2),16),y=parseInt(to.slice(j,j+2),16);
+        return Math.round(x+(y-x)*k).toString(16).padStart(2,'0');
+      }).join('');
+    });
+    return u=>shades[Math.round(clamp(u)*16)];
+  }
+  const heart=ramp(gold,pink,rose),lotus=ramp(gold,peach,pink),
+    planet=ramp(lilac,ice,mint),wing=ramp(ice,lilac,pink),
+    spiral=ramp(gold,ice,mint),willowTint=ramp(white,gold,peach),
+    parentTint=ramp(gold,peach,rose),childTint=ramp(mint,ice,lilac),
+    ray=ramp(white,ice,lilac);
   const types=['doubleHeart','lotus','saturn','butterfly','galaxy','willow','double','starburst'];
   const aliases={heart:'doubleHeart',ring:'saturn',crackle:'starburst',chrysanthemum:'sphere'};
   const sparks=[],rockets=[],lights=[],lamps=[],words=[],sprites=new Map();
@@ -19,7 +36,7 @@ window.NY2027Fireworks = (() => {
       if(core==='dust'){
         // White diameter = 2 × .19 × halo radius (0.71–1.45 CSS px).
         g.addColorStop(0,'#ffffff');g.addColorStop(.19,'#ffffff');
-        g.addColorStop(.26,color+'e0');g.addColorStop(.48,color+'26');
+        g.addColorStop(.26,color);g.addColorStop(.48,color+'60');
       }else if(core){
         g.addColorStop(0,'#ffffff');g.addColorStop(.12,'#fffdeb');
         g.addColorStop(.22,color+'ed');g.addColorStop(.44,color+'49');
@@ -168,39 +185,41 @@ window.NY2027Fireworks = (() => {
       if(part<.84){
         const t=Math.acos(2*u-1)*(v<0?-1:1),s=(part<.54?1:.7)*(.96+.06*rand());
         x=.86*sin(t)**3*s;y=-(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t)+2.1)*.053*s;
-        z=.42*cos(a)*s;color=i%9===0?gold:part<.54?pink:white;
+        z=.42*cos(a)*s;color=heart((part<.54?.55:0)+.45*u);
       }else{x=cos(a);y=.3*sin(a)+.27*x;z=sin(a);color=gold}
     }else if(type==='lotus'){
       const layer=i%4,p=12-2*layer,t=sqrt(u),angle=(Math.floor(rand()*p)+.46*layer)*tau/p;
       const r=(.985-.195*layer)*t,edge=(i%3?v:Math.sign(v))*sin(PI*t)**.7,side=edge*(.234-layer*.024);
       z=r*sin(angle)+side*cos(angle);x=r*cos(angle)-side*sin(angle);
       y=.9*(.36-(.43+layer*.215)*t*t-edge*edge*.155)+z*.435;
-      color=t>.9||layer===3?gold:layer===0?amber:pink;
+      color=lotus(t*(1-layer*.28));
       if(part>.92){x=cos(a);y=.39+.28*sin(a);color=gold}
     }else if(type==='saturn'){
       const ring=part>.44,r=ring?(part<.78?.56+.22*u:.87+.15*u):.46*sqrt(1-v*v);
       const X=cos(a)*r,Y=(ring?0:.394*v)+sin(a)*r*.315;
       z=sin(a)*r*.95-(ring?0:.414*v*.315);
       x=X*cos(.4)+Y*sin(.4);y=Y*cos(.4)-X*sin(.4);
-      color=ring?(part<.78?gold:ice):(sin(v*40)>.1?white:amber);
+      color=ring?(part<.78?gold:planet(.5+.5*u)):planet(.35+.32*v+.06*sin(v*40));
     }else if(type==='butterfly'){
       const side=i%2?1:-1,upper=part<.55,path=upper?forewing:hindwing;
       const s=i%7?rand():(Math.floor(rand()*9)+.5)/9,t=s*(path.length-1),r=i%3?sqrt(u):1;
       x=side*r*wingCurve(path,t,0);y=-r*wingCurve(path,t,1);
       if(!upper)y+=r*.22*exp(-(((s-.61)/.035)**2));
-      z=.115*sin(PI*r)+r*.055*cos(PI*s);color=i%7===0?gold:r>.93?pink:upper?ice:amber;
+      z=.115*sin(PI*r)+r*.055*cos(PI*s);color=wing(r*r);
       if(part>.9){x=side*(part>.97?.15*u*u:.024*rand());y=part>.97?-.2-.2*u:v*.31;color=gold}
     }else if(type==='galaxy'){
       const r=part<.16?.215*sqrt(u):.1+.95*u;
       const angle=i%5*tau/5+1.98*Math.log(r)+v*.19;
-      x=r*cos(angle);y=r*sin(angle);z=.2*v;color=r<.36?gold:r<.72?amber:ice;
+      x=r*cos(angle);y=r*sin(angle);z=.2*v;color=spiral(r);
     }else if(type==='willow'){
       const branch=i%84,t=branch*2.4,r=(.36+.68*Math.abs(sin(branch*27)))*(.73+.27*u);
-      x=cos(t)*r+.012*v;y=sin(t)*r-.25+.09*(1-u);color=i%5?gold:white;
+      x=cos(t)*r+.012*v;y=sin(t)*r-.25+.09*(1-u);color=willowTint((r-.25)*1.3);
+    }else if(type==='double'||type==='child'){
+      color=(type==='double'?parentTint:childTint)(sqrt(1-v*v));
     }else if(type==='starburst'){
       const r=part<.72?(.12+.98*u):sqrt(u)*.58;
       const t=part<.72?i%4*PI/2+v*.21*(1-r):a;
-      x=r*cos(t);y=r*sin(t);color=i%4?base:white;
+      x=r*cos(t);y=r*sin(t);color=ray(r);
     }
     return {x,y,z,color};
   }
@@ -221,7 +240,7 @@ window.NY2027Fireworks = (() => {
   function explode({x,y,type,text,size:childSize}){
     const willow=type==='willow',child=type==='child',word=type==='word';
     const base=word||willow||type==='lotus'?gold:type==='doubleHeart'?pink:
-      type==='galaxy'||type==='saturn'?ice:colors[Math.floor(rand()*6)];
+      type==='galaxy'||type==='saturn'?ice:colors[Math.floor(rand()*colors.length)];
     const size=childSize||Math.min(w*.285,h*.235)*(word?.72:1+rand()*.18);
     const n=word?186:child?66:w<680?540+Math.floor(rand()*(slow>8?36:111)):650+Math.floor(rand()*(slow>8?55:211));
     lights.push({x,y,base,age:0,size});
@@ -275,7 +294,7 @@ window.NY2027Fireworks = (() => {
       const alpha=(1-u**3)*(.73+.26*sin(p.phase+t*13));
       if(y<h*.84&&x>0&&x<w&&y>0){
         if(p.trail&&p.px!==undefined&&(willow||t<.72))
-          line(b,x,y,p.px,p.py,p.color,.42+.30*p.phase/tau,alpha*(willow?.68:.46));
+          line(b,x,y,p.px,p.py,p.color,.45+.30*p.phase/tau,alpha*(willow?.68:.46));
         gem(p.img,x,y,p.r,alpha);
         if((p.type==='halo'||p.twinkle)&&alpha>.91&&t>.12)
           diamond(m,x,y,p.r*1.08,.76*alpha**9);
