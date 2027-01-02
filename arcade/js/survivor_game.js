@@ -676,7 +676,7 @@
       name: "噜噜幸存者",
       icon: "⚔️",
       subtitle: "水晶升级 · 十武四防 · 终极进化 · 阶梯怪潮",
-      controlsHint: "WASD / 方向键走位，自动施放技能，能量条满后按 1 / 2 / 3 选择强化",
+      controlsHint: "按住画面拖动走位，自动施放技能，点击选择强化",
       mount(container, hostApi) {
         return mountGame(container, hostApi || {});
       },
@@ -783,7 +783,7 @@
           </div>
           <div class="sv-start-record"><span>历史最高分</span><b data-best>0</b></div>
           <button class="sv-primary" type="button" data-start>进入温泉战场 <kbd>Enter</kbd></button>
-          <p class="sv-small">WASD / 方向键走位 · 武器自动施放 · 能量条满后按 1 / 2 / 3 快速选择</p>
+          <p class="sv-small">拖动屏幕或用 WASD / 方向键走位 · 点击强化卡或按 1 / 2 / 3</p>
         </div>
       </div>
 
@@ -1446,6 +1446,7 @@
     let lastFrame = 0;
     let visualTime = 0;
     let state = "ready";
+    const stick = hostApi.attachTouchStick?.(el.canvas, () => state === "playing" ? 1 : 0);
     let pausedFromVisibility = false;
     let view = { w: 960, h: 640, dpr: 1 };
     let camera = { x: 0, y: 0 };
@@ -2066,6 +2067,7 @@
 
     function endRun() {
       if (state === "gameover" || reportSent) return;
+      stick?.reset();
       state = "gameover";
       reportSent = true;
       keys = Object.create(null);
@@ -2205,6 +2207,7 @@
     }
 
     function clearKeys() {
+      stick?.reset();
       keys = Object.create(null);
     }
 
@@ -2789,6 +2792,8 @@
       if (keys.KeyD || keys.ArrowRight) dx += 1;
       if (keys.KeyW || keys.ArrowUp) dy -= 1;
       if (keys.KeyS || keys.ArrowDown) dy += 1;
+      const touch = stick?.direction();
+      if (touch) { dx += touch.dx; dy += touch.dy; }
       const length = Math.hypot(dx, dy);
       if (length > 0) {
         dx /= length;
@@ -7469,6 +7474,7 @@
         if (destroyed) return;
         destroyed = true;
         global.cancelAnimationFrame(raf);
+        stick?.destroy();
         listeners.abort();
         unsubscribeSfx?.();
         if (resizeObserver) resizeObserver.disconnect();

@@ -101,6 +101,68 @@
     return row && count(row.best_score) === row.best_score && count(row.play_count) === row.play_count;
   }
 
+  // 按下点即摇杆中心。双人模式按起始半屏分配，越过中线也不交换玩家。
+  function attachTouchStick(canvas, playerCount) {
+    const active = new Map();
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    canvas.style.touchAction = "none";
+    function release(id) {
+      const stick = active.get(id);
+      if (!stick) return;
+      active.delete(id);
+      stick.base.remove();
+      if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    }
+    function reset() {
+      for (const id of active.keys()) release(id);
+    }
+    canvas.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse") return;
+      const count = playerCount();
+      if (!count) return;
+      const rect = canvas.getBoundingClientRect();
+      const slot = count === 2 && e.clientX - rect.left >= rect.width / 2 ? 1 : 0;
+      for (const stick of active.values()) if (stick.slot === slot) return;
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      const base = doc.createElement("div");
+      base.className = "arcade-stick";
+      base.setAttribute("aria-hidden", "true");
+      const knob = base.appendChild(doc.createElement("span"));
+      if (count === 2) knob.textContent = slot ? "P2" : "P1";
+      const parent = canvas.offsetParent;
+      const bounds = parent.getBoundingClientRect();
+      base.style.left = (e.clientX - bounds.left - parent.clientLeft) + "px";
+      base.style.top = (e.clientY - bounds.top - parent.clientTop) + "px";
+      parent.appendChild(base);
+      active.set(e.pointerId, { slot, base, knob, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
+    }, options);
+    canvas.addEventListener("pointermove", e => {
+      const stick = active.get(e.pointerId);
+      if (!stick) return;
+      const x = e.clientX - stick.x, y = e.clientY - stick.y;
+      const length = Math.hypot(x, y);
+      const scale = length < 5 ? 0 : 1 / length;
+      stick.dx = x * scale;
+      stick.dy = y * scale;
+      const radius = Math.min(28, length);
+      stick.knob.style.transform = `translate(${stick.dx * radius}px, ${stick.dy * radius}px)`;
+    }, options);
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      canvas.addEventListener(type, e => release(e.pointerId), options);
+    }
+    global.addEventListener("blur", reset, options);
+    doc.addEventListener("visibilitychange", reset, options);
+    return {
+      direction(slot = 0) {
+        for (const stick of active.values()) if (stick.slot === slot) return stick;
+      },
+      reset,
+      destroy() { reset(); controller.abort(); },
+    };
+  }
+
   function install() {
     const root = doc.getElementById("arcadeHubRoot");
     const fruitStage = doc.getElementById("fruitGameStageWrap");
@@ -310,7 +372,18 @@
         #arcadeHubRoot :is(.arcade-card, .arcade-play, .arcade-cover-image) { transition: none; }
         #arcadeHubRoot :is(.arcade-card:hover, .arcade-play:hover, .arcade-play:active) { transform: none; }
       }
+      #arcadeHubRoot .arcade-stick {
+        position:absolute; z-index:4; pointer-events:none; width:76px; height:76px;
+        transform:translate(-50%,-50%); display:grid; place-items:center;
+        background:#06284455; border:2px solid #fff9; border-radius:50%;
+      }
+      #arcadeHubRoot .arcade-stick span {
+        display:grid; place-items:center; width:32px; height:32px;
+        background:#ffda8f; color:#583609; font-weight:bold; border-radius:50%;
+      }
       @media (max-width: 550px) {
+        #arcadeHubRoot .arcade-plugin-stage { contain:inline-size; width:100%; }
+        #arcadeHubRoot .td-stats { max-width:100%; flex-wrap:wrap; }
         #arcadeHubRoot .arcade-hero { grid-template-columns: minmax(0, 1fr); }
         #arcadeHubRoot .arcade-hero-art { width: min(48%, 156px); justify-self: start; }
       }
@@ -585,6 +658,7 @@
         } else {
           pluginStage.hidden = false;
           const hostApi = {
+            attachTouchStick,
             reportScore(gameId, score, meta = null) {
               // 兼容 reportScore(score, meta) 和已有插件的显式 gameId 形式。
               if (typeof gameId === "number") {

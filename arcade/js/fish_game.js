@@ -895,6 +895,35 @@
           cursor:pointer;padding:10px 22px;border-radius:999px;border:none;
           background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font:800 14.5px inherit;
         }
+        @media (pointer: coarse), (max-width: 640px) {
+          .fish-4399-stage { grid-template-columns:minmax(0,1fr); }
+          .fish-4399-stage > canvas, .fish-4399-stage .f4-menu { grid-area:1/1; }
+          .fish-4399-stage .f4-menu { height:73vh; }
+          .fish-4399-stage .f4-modal { grid-template-rows:minmax(0,1fr); padding:6px; }
+          .fish-4399-stage .f4-crown-btns { position:sticky; bottom:0; background:#f8e5c4; }
+          .fish-4399-stage .f4-menu {
+            position:relative; width:100%; height:clamp(280px, 73dvh, 660px);
+            padding:6px; grid-template-rows:minmax(0,1fr);
+          }
+          .fish-4399-stage .f4-card { padding:10px; max-height:100%; }
+          .fish-4399-stage .f4-menu .f4-card { display:flex; flex-direction:column; gap:6px; }
+          .fish-4399-stage .f4-menu .f4-card > * { flex-shrink:0; }
+          .fish-4399-stage .f4-head { order:-2; }
+          .fish-4399-stage .f4-start {
+            order:-1; position:sticky; top:0; z-index:3; min-height:46px;
+            box-shadow:0 3px 10px #55330033;
+          }
+          .fish-4399-stage .f4-skins { grid-template-columns:repeat(2,minmax(0,1fr)); }
+          .fish-4399-stage .f4-foot { flex-direction:column; padding:8px; text-align:center; }
+          .fish-4399-stage .f4-foot span { font-size:0; }
+          .fish-4399-stage .f4-foot span::before { content:"按住画面拖动游泳 · 双人左侧 P1，右侧 P2"; font-size:13px; }
+          .fish-4399-stage .f4-fbtn,.fish-4399-stage .f4-pill { min-height:40px; }
+        }
+        @media (pointer: coarse) and (orientation: landscape) and (max-height: 550px) {
+          .fish-4399-stage > canvas { max-width:calc((100dvh - 96px) * 1.65625); }
+          .fish-4399-stage .f4-foot { flex-direction:row; justify-content:center; padding:3px; }
+          .fish-4399-stage .f4-foot span { display:none; }
+        }
       </style>
       <canvas tabindex="0" aria-label="大鱼吃小鱼终极典藏珊瑚海画面"></canvas>
 
@@ -910,8 +939,8 @@
 
           <div class="f4-sec-title">1. 模式与难度档位</div>
           <div class="f4-row-picks">
-            <button type="button" class="f4-pill" data-mode="solo" aria-pressed="true">单人畅游（↑↓←→ / WASD）</button>
-            <button type="button" class="f4-pill" data-mode="coop" aria-pressed="false">经典双人合作（P1 WASD / P2 方向键）</button>
+            <button type="button" class="f4-pill" data-mode="solo" aria-pressed="true">单人畅游（拖动或 WASD / 方向键）</button>
+            <button type="button" class="f4-pill" data-mode="coop" aria-pressed="false">双人合作（左右分屏拖动或分键控制）</button>
           </div>
           <div class="f4-row-picks">
             ${Object.values(DIFFICULTIES).map((d) => `
@@ -922,11 +951,11 @@
           <div class="f4-sec-title" data-skin-title>2. 选择你的专属主角鱼（7 款可选，绝不与海里其他鱼撞脸）</div>
           <div class="f4-coop-bar" data-coop-bar hidden>
             <button type="button" class="f4-coop-tab" data-pick-slot="0" aria-pressed="true">
-              <span>🟠 正在为 P1 选鱼（WASD）·</span>
+              <span>🟠 正在为 P1 选鱼（左侧 / WASD）·</span>
               <b data-p1-name>3D 喷水小萌鲸</b>
             </button>
             <button type="button" class="f4-coop-tab" data-pick-slot="1" aria-pressed="false">
-              <span>🔵 正在为 P2 选鱼（方向键）·</span>
+              <span>🔵 正在为 P2 选鱼（右侧 / 方向键）·</span>
               <b data-p2-name>3D 亮橙小丑鱼</b>
             </button>
           </div>
@@ -984,6 +1013,7 @@
     const canvas = root.querySelector("canvas");
     const ctx = canvas.getContext("2d");
     const menu = root.querySelector(".f4-menu");
+    const stick = hostApi?.attachTouchStick?.(canvas, () => running ? (mode === "coop" ? 2 : 1) : 0);
     const msgEl = root.querySelector("[data-msg]");
     const runTitleEl = root.querySelector("[data-run-title]");
     const recordsStrip = root.querySelector("[data-records]");
@@ -1595,6 +1625,7 @@
       pausedByCrown = false;
       pauseModal.hidden = true;
       crownModal.hidden = true;
+      stick?.reset();
       pauseBtn.hidden = true;
       finishBtn.hidden = true;
       persistProgress();
@@ -1623,6 +1654,7 @@
       if (paused) {
         running = false;
         pressed.clear();
+        stick?.reset();
         renderDexModal();
         pauseModal.hidden = false;
       } else {
@@ -1649,6 +1681,8 @@
         if (pressed.has("ArrowUp")) ay -= 1;
         if (pressed.has("ArrowDown")) ay += 1;
       }
+      const touch = stick?.direction(p.slot);
+      if (touch) { ax += touch.dx; ay += touch.dy; }
       const mag = Math.hypot(ax, ay);
       if (mag > 0) { ax /= mag; ay /= mag; }
 
@@ -1721,6 +1755,7 @@
         spawnParticles(p.x, p.y, "#ffe26a", 24, 185);
         if (p.targetRadius >= SOVEREIGN_RADIUS && !sovereignAwarded) {
           sovereignAwarded = true;
+          stick?.reset();
           pausedByCrown = true;
           running = false;
           pressed.clear();
@@ -2756,6 +2791,7 @@
         stopYunuoVoice();
         cancelAnimationFrame(rafId);
         unsubAudio();
+        stick?.destroy();
         window.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("keyup", onKeyUp);
         window.removeEventListener("blur", onBlur);
@@ -2771,7 +2807,7 @@
     name: "大鱼吃小鱼",
     icon: "🐟",
     subtitle: "7k7k 慢享成长 · 45 种 3D 海洋生物 · 5 大概率特性 · 宇诺真人配音",
-    controlsHint: "方向键 / WASD 畅游；P 键随时暂停看海洋图鉴",
+    controlsHint: "按住画面拖动游泳，双人各用半屏 · 键盘 WASD / 方向键",
     mount,
   });
 })();
