@@ -1,10 +1,10 @@
 /* ============================================================================
  * 🏰 温泉保卫战 · 策略塔防
- * 噜噜的温泉堡垒守卫战：4 种可三阶进化的防御塔、2 个主动大招、20 波怪物与
+ * 噜噜的温泉堡垒守卫战：4 种可三阶进化的防御塔、3 个主动技能、局内御守、20 波怪物与
  * 每 5 波一位巨型 Boss。纯 Canvas 2D + Web Audio 合成音效，零外部依赖，
  * 支持 HiDPI、三档主题自适应、1x/2x 倍速与完整的 mount/destroy 生命周期。
  *
- * 仅注册 window.CapybaraGames 插件，不修改任何其他文件。
+ * 樱谷温泉：击杀充能、御守选择、目标优先级与首领狂暴。
  * ========================================================================== */
 "use strict";
 
@@ -21,7 +21,7 @@
   const START_GOLD = 260;
   const START_LIVES = 15;
   const MAX_WAVES = 20;
-  const FIRST_PREP = 12;
+  const CHARGE_MAX = 16;
   const PREP_TIME = 8;
   const STEP_DT = 1 / 60;
   const METEOR_CD = 38;
@@ -31,10 +31,9 @@
 
   const BASE = { x: 938, y: 520, r: 52 };
 
-  const LULU_ART = {
-    primary: "assets/img/lulu/lulu3d_11_sohu01.webp",
-    fallback: "assets/img/lulu/lulu3d_03_laugh.jpg",
-  };
+  const GROVES = [[211,42,53],[318,135,46],[260,163,32],[653,73,57],[730,50,38],[901,56,51],
+    [280,371,36],[219,356,47],[331,566,44],[713,564,52],[781,589,39],[43,574,44]];
+  const LAMPS = [[213,228],[137,430],[354,409],[452,199],[658,386],[744,308],[858,123],[871,541]];
 
   /* 多弯道地图：暖木栈道 + 青石小径，最后一路通向噜噜温泉堡垒。 */
   const PATH_POINTS = [
@@ -56,13 +55,13 @@
   const THEME_PRESETS = {
     onsen: {
       label: "温泉",
-      grassTop: "#d3edb0",
-      grassBottom: "#8cc57a",
-      grassMid: "#b3dc90",
+      grassTop: "#c6e689",
+      grassBottom: "#76b678",
+      grassMid: "#a9d77b",
       gridLine: "rgba(255,255,255,0.11)",
-      stone: "#b9ae9a",
-      stoneDark: "#8b806c",
-      stoneLight: "#ded4bf",
+      stone: "#d8a56b",
+      stoneDark: "#9f774d",
+      stoneLight: "#f5d6a0",
       wood: "#cf9a5b",
       woodLight: "#efc68c",
       woodDark: "#9d6b37",
@@ -499,7 +498,11 @@
         const x = gx * CELL + CELL / 2;
         const y = gy * CELL + CELL / 2;
         const nearBase = Math.hypot(x - BASE.x, y - BASE.y) < BASE.r + 34;
-        mask[gy * COLS + gx] = !nearBase && distanceToPath(x, y) > ROAD_CLEARANCE ? 1 : 0;
+        const scenery = y < 40 || y > 600 || x < 40 || x > 960 ||
+          ((x-507)/82)**2 + ((y-365)/65)**2 < 1 ||
+          GROVES.some(([tx,ty,r]) => dist2(x,y,tx,ty) < (r+10)**2) ||
+          LAMPS.some(([lx,ly]) => dist2(x,y,lx,ly-18) < 24**2);
+        mask[gy * COLS + gx] = !scenery && !nearBase && distanceToPath(x, y) > ROAD_CLEARANCE ? 1 : 0;
       }
     }
     return mask;
@@ -1256,6 +1259,110 @@
       .td-root .td-result-card { padding: 12px 13px 13px; }
       .td-root .td-result-grid b { font-size: 0.9rem; }
     }
+    .td-root { container-type: inline-size; }
+    .td-root .td-shell { gap: 8px; }
+    .td-root .td-topbar {
+      background: linear-gradient(112deg,#193f40,#205550 65%,#193c40);
+      border:1px solid #38625b; color:#fff5d5; box-shadow: inset 0 -3px #122f31;
+    }
+    .td-root .td-brand-mark { color:#fff9d4; font: bold 24px/1 serif; background: #cd5541; border:1px solid #ffb885; }
+    .td-root .td-brand-text strong { font-family: "STKaiti","KaiTi",serif; font-size: 18px; }
+    .td-root .td-brand-text small { color:#c9ead9; margin-top:3px; }
+    .td-root .td-tool, .td-root .td-stat:not(.td-stat-gold):not(.td-stat-life) {
+      background:#ffffff16; border-color:#ffffff20; color:#fffbdf;
+    }
+    .td-root .td-tool:hover { background:#ffffff30; }
+    .td-root .td-stage { min-height:0; border:3px solid #60412e; box-shadow:0 3px 0 #382b22; border-radius:17px; }
+    .td-root .td-banner { top:4%; width:max-content; padding:6px 16px; border-radius:8px; }
+    .td-root .td-status {
+      position:absolute; z-index:3; top:8px; right:8px; padding:5px 12px;
+      border-radius:6px; color:#ffe3a4; font-weight:900; font-size:13px;
+      background:#542735ed; border:1px solid #ffd18c; pointer-events:none;
+    }
+    .td-root .td-dock {
+      display:flex; flex-direction:column; min-width:0; gap:8px; padding:10px;
+      background:var(--td-panel); border:1px solid var(--td-line); border-radius:16px;
+      box-shadow:var(--td-shadow);
+    }
+    .td-root .td-scout { display:flex; gap:9px; align-items:center; font-size:12px; line-height:1.5; }
+    .td-root .td-scout b { flex:none; color:#ffedc7; background:#25635d; padding:3px 8px; border-radius:6px; }
+    .td-root .td-builds { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .td-root .td-build { justify-content:center; align-items:center; padding:7px 1px; border-radius:11px; }
+    .td-root .td-build-name { font-size:12px; }
+    .td-root .td-build-icon { width:46px; height:46px; }
+    .td-root .td-build-cost { font-size:12px; }
+    .td-root .td-side { display:flex; gap:7px; flex:1; }
+    .td-root .td-selected { min-height:100px; padding:7px; }
+    .td-root .td-ults { grid-template-columns:1fr 1fr; }
+    .td-root .td-target { color:inherit; background:var(--td-panel-soft); font:inherit; font-weight:bold; font-size:11px; padding:6px; border:1px solid var(--td-line); border-radius:8px; cursor:pointer; }
+    .td-root .td-sel-close { margin-left:auto; }
+    .td-root .td-sel-title { margin-right:auto; }
+    .td-root .td-heat { display:flex; align-items:center; justify-content:space-between; position:relative; isolation:isolate;
+      overflow:hidden; padding:8px 12px; border:1px solid #326760; border-radius:10px;
+      background:#254c4e; color:#fff7d6; font:inherit; font-size:13px; cursor:pointer; }
+    .td-root .td-heat:disabled { opacity:1; cursor:default; }
+    .td-root .td-heat i { position:absolute; inset:0 auto 0 0; background:#318175; z-index:-1; }
+    .td-root .td-heat:is([data-state="hot"],[data-state="ready"]) i { background:linear-gradient(90deg,#be442d,#dc741e); }
+    .td-root .td-heat[data-state="ready"] { box-shadow:0 0 0 2px #ffca61; }
+    .td-root .td-next { min-height:39px; font-size:13px; }
+    .td-root .td-next:disabled { opacity:1; background:var(--td-panel-soft); border-color:var(--td-line); color:var(--td-text); }
+    .td-root .td-draft { background:#0f3035b8; padding:6px; text-align:center; color:#fff4d1; }
+    .td-root .td-draft h3 { margin:0 0 13px; color:inherit; font-size:clamp(15px,2.4cqw,23px); }
+    .td-root .td-draft small { display:block; font-size:12px; margin-top:12px; }
+    .td-root .td-options { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(5px,1.5cqw,15px); }
+    .td-root .td-options button { display:flex; flex-direction:column; align-items:center; width:min(21cqw,156px); padding:18px 8px;
+      gap:10px; font:inherit; color:#412d24; cursor:pointer; background:linear-gradient(#fff3cf,#f5d8a9);
+      border:2px solid #e4af64; border-radius:26px 26px 10px 10px; box-shadow:inset 0 0 0 3px #fff4d0, 0 5px #8e4a30; }
+    .td-root .td-options i { display:grid; place-items:center; font:900 30px KaiTi,serif; color:#fff5ca; background:#bd4739;
+      width:54px; aspect-ratio:1; border-radius:50%; border:3px double #ffdb91; }
+    .td-root .td-options button:nth-child(2) i { background:#236359; }
+    .td-root .td-options button:last-child i { background:#604485; }
+    .td-root .td-options button:is(:hover,:focus-visible) { transform:translateY(-4px); border-color:white; }
+    .td-root .td-options span { font-size:13px; line-height:1.5; }
+    .td-root .td-overlay { overflow-y:auto; }
+    @container (min-width: 860px) {
+      .td-root .td-shell { display:grid; grid-template-columns:minmax(0,1fr) clamp(264px,23cqw,310px); align-items:start; }
+      .td-root .td-topbar { grid-column:1/-1; }
+      .td-root .td-builds { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .td-root .td-dock { align-self:stretch; }
+      .td-root .td-build { min-height:clamp(65px,7.4cqw,102px); }
+      .td-root .td-selected { flex:1; }
+      .td-root .td-ult { min-height:53px; }
+    }
+    @container (min-width:860px) and (max-width:1079px) {
+      .td-root .td-build { display:grid; grid-template-columns:38px 1fr; gap:0; padding:2px; min-height:47px; }
+      .td-root .td-build-icon { width:38px; height:38px; grid-row:span 2; }
+      .td-root .td-build-key { display:none; }
+      .td-root .td-build-name { font-size:11px; }
+    }
+    @container (max-width: 680px) {
+      .td-root .td-tools { margin-left:auto; gap:3px; }
+      .td-root .td-brand-mark { width:25px; height:25px; font-size:18px; }
+      .td-root .td-brand-text strong { font-size:15px; }
+      .td-root .td-brand-text small { display:none; }
+      .td-root .td-stage { min-height:231px; }
+      .td-root .td-banner { top:4%; padding:4px 8px; }
+      .td-root .td-banner-title { font-size:13px; }
+      .td-root .td-build-icon { width:34px; height:34px; }
+      .td-root .td-build-key, .td-root .td-sel-icon { display:none; }
+      .td-root .td-build-name { font-size:clamp(9px,3cqw,12px); }
+      .td-root .td-scout, .td-root .td-build-cost { font-size:11px; }
+      .td-root .td-build { padding:3px 0; }
+      .td-root .td-dock { padding:6px; gap:6px; }
+      .td-root .td-side { gap:5px; }
+      .td-root .td-selected { min-height:42px; }
+      .td-root .td-options button { width:29cqw; padding:9px 4px; gap:4px; font-size:12px; border-radius:15px 15px 6px 6px; }
+      .td-root .td-options span { font-size:11px; }
+      .td-root .td-options i { width:32px; font-size:18px; }
+      .td-root .td-draft small { font-size:10px; }
+      .td-root .td-status { font-size:10px; right:3px; top:3px; padding:3px 6px; }
+      .td-root .td-toast { width:max-content; bottom:4px; }
+      .td-root .td-result-card { padding:6px; }
+      .td-root .td-result-icon { display:none; }
+      .td-root .td-result-grid { margin:4px 0; }
+      .td-root .td-result-card p { font-size:11px; margin:1px; }
+      .td-root .td-primary { margin-top:4px; min-height:28px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .td-root .td-banner,
       .td-root .td-build,
@@ -1269,8 +1376,8 @@
     <div class="td-shell">
       <header class="td-topbar">
         <div class="td-brand">
-          <span class="td-brand-mark" aria-hidden="true">🏰</span>
-          <span class="td-brand-text"><strong>温泉保卫战</strong><small>噜噜的 20 波温泉防线</small></span>
+          <span class="td-brand-mark" aria-hidden="true">♨</span>
+          <span class="td-brand-text"><strong>温泉保卫战</strong><small>樱谷温泉 · <span data-charms></span></small></span>
         </div>
         <div class="td-stats" role="group" aria-label="战况">
           <span class="td-stat td-stat-gold" title="金币"><span aria-hidden="true">🍊</span><b data-gold>260</b></span>
@@ -1287,13 +1394,31 @@
         </div>
       </header>
       <div class="td-stage" data-stage>
+        <div class="td-status" data-status hidden></div>
+        <div class="td-overlay td-draft" data-draft hidden role="group" aria-labelledby="td-draft-title">
+          <div>
+            <h3 id="td-draft-title" data-draft-title></h3>
+            <div class="td-options">
+              <button type="button" data-pick="0">
+                <i data-mark="0"></i><b data-name="0"></b><span data-desc="0"></span>
+              </button>
+              <button type="button" data-pick="1">
+                <i data-mark="1"></i><b data-name="1"></b><span data-desc="1"></span>
+              </button>
+              <button type="button" data-pick="2">
+                <i data-mark="2"></i><b data-name="2"></b><span data-desc="2"></span>
+              </button>
+            </div>
+            <small>本局持续生效 · 点击选择或按 1 / 2 / 3</small>
+          </div>
+        </div>
         <canvas class="td-canvas" data-canvas tabindex="0" aria-label="温泉保卫战塔防战场：点击草地建塔，点击防御塔升级或出售"></canvas>
         <div class="td-banner" data-banner aria-live="polite">
           <strong class="td-banner-title" data-banner-title></strong>
           <span class="td-banner-sub" data-banner-sub></span>
         </div>
         <p class="td-toast" data-toast role="status" aria-live="polite"></p>
-        <div class="td-hint" data-hint>点击草地建塔 · 点击防御塔升级 / 出售 · 快捷键 1-4</div>
+
         <div class="td-overlay" data-pause-overlay hidden>
           <div class="td-panel">
             <span class="td-panel-icon" aria-hidden="true">⏸</span>
@@ -1312,34 +1437,36 @@
               <div><span>坚持波数</span><b data-result-wave>0</b></div>
               <div><span>击杀怪物</span><b data-result-kills>0</b></div>
             </div>
+            <p data-summary></p>
             <p class="td-report" data-report>正在记录战绩…</p>
             <button type="button" class="td-primary" data-again>再守一局</button>
           </div>
         </div>
       </div>
       <div class="td-dock">
+        <div class="td-scout"><b data-scout-title></b><span data-scout></span></div>
         <div class="td-builds" role="group" aria-label="建造防御塔">
           <button type="button" class="td-build" data-tower="orange" aria-pressed="false" style="--tower-color:#f08a2e;--tower-glow:#ffd166" title="橘子速射塔：高攻速单体，满级双发连射">
             <span class="td-build-key">1</span>
-            <span class="td-build-icon" aria-hidden="true">🏹</span>
+            <canvas class="td-build-icon" width="58" height="58" aria-hidden="true"></canvas>
             <span class="td-build-name">橘子速射塔</span>
             <span class="td-build-cost">🍊 60</span>
           </button>
           <button type="button" class="td-build" data-tower="ice" aria-pressed="false" style="--tower-color:#4aa8d8;--tower-glow:#b6f2ff" title="寒冰温泉塔：冰霜射线减速 40%~60%">
             <span class="td-build-key">2</span>
-            <span class="td-build-icon" aria-hidden="true">❄️</span>
+            <canvas class="td-build-icon" width="58" height="58" aria-hidden="true"></canvas>
             <span class="td-build-name">寒冰温泉塔</span>
             <span class="td-build-cost">🍊 85</span>
           </button>
           <button type="button" class="td-build" data-tower="lava" aria-pressed="false" style="--tower-color:#d9533b;--tower-glow:#ffb057" title="熔岩火炮塔：抛物线炮弹范围爆炸">
             <span class="td-build-key">3</span>
-            <span class="td-build-icon" aria-hidden="true">💣</span>
+            <canvas class="td-build-icon" width="58" height="58" aria-hidden="true"></canvas>
             <span class="td-build-name">熔岩火炮塔</span>
             <span class="td-build-cost">🍊 110</span>
           </button>
           <button type="button" class="td-build" data-tower="thunder" aria-pressed="false" style="--tower-color:#7a6ce0;--tower-glow:#d9caff" title="雷霆连锁塔：闪电链弹射 3~5 个目标">
             <span class="td-build-key">4</span>
-            <span class="td-build-icon" aria-hidden="true">⚡</span>
+            <canvas class="td-build-icon" width="58" height="58" aria-hidden="true"></canvas>
             <span class="td-build-name">雷霆连锁塔</span>
             <span class="td-build-cost">🍊 130</span>
           </button>
@@ -1351,6 +1478,7 @@
               <div class="td-sel-head">
                 <span class="td-sel-icon" data-sel-icon aria-hidden="true">🏹</span>
                 <span class="td-sel-title"><b data-sel-name>橘子速射塔</b><small data-sel-lv>Lv.1</small></span>
+                <button type="button" class="td-target" data-target title="切换攻击目标优先级"></button>
                 <button type="button" class="td-sel-close" data-sel-close aria-label="取消选中">×</button>
               </div>
               <div class="td-sel-stats">
@@ -1378,6 +1506,9 @@
               <span class="td-ult-bar"><i data-ult-bar="freeze"></i></span>
             </button>
           </div>
+          <button type="button" class="td-heat" data-frenzy title="击杀充能，满后释放，全塔攻速提高 75%（R）">
+            <i data-heat-bar></i><b data-heat></b><small>全塔加速</small>
+          </button>
           <button type="button" class="td-next" data-next>⚡ 召唤第 1 波</button>
         </div>
       </div>
@@ -1408,6 +1539,19 @@
     { armored: 20, healer: 10, runner: 20, boss: 1 },
   ];
 
+  const CHARMS = {
+    ember: ["炽", "赤焰御守", "全塔伤害 +18%"],
+    reach: ["风", "长风御守", "全塔射程 +16%"],
+    frost: ["雪", "碎冰御守", "减速或冰封时，敌人多受 40% 伤害"],
+    swift: ["羽", "飞羽御守", "全塔攻速 +20%"],
+    tide: ["泉", "涌泉御守", "沸腾持续时间从 6 秒延长至 10 秒"],
+    bounty: ["金", "招财御守", "立即获得 160 金币，每波再获 24"],
+    heart: ["福", "祈福御守", "恢复 5 生命，每波再恢复 1 点"],
+    hunter: ["破", "破阵御守", "重甲怪与首领多受 35% 伤害"],
+    echo: ["月", "月影御守", "流星雨与冰封冷却缩短 30%"],
+  };
+  const CHARM_WAVES = [3, 7, 12, 16];
+  const PRIORITIES = ["最前", "最强", "治疗"];
   const ULT_COOLDOWNS = { meteor: METEOR_CD, freeze: FREEZE_CD };
 
   function mount(container, hostApi) {
@@ -1457,14 +1601,14 @@
     let previousTime;
     let accumulator = 0;
     let destroyed = false;
-    let lulu;
 
     function reset() {
       game = {
         wave: 0, kills: 0, score: 0, gold: START_GOLD, lives: START_LIVES,
-        phase: "prep", prep: FIRST_PREP, speed: 1, paused: false, time: 0,
+        phase: "prep", prep: Infinity, speed: 1, paused: false, time: 0,
         selected: null, build: "orange", hover: null, towers: new Map(),
         enemies: [], shots: [], effects: [], particles: [],
+        charms: new Set(), options: [], charge: 0, frenzyUntil: 0, streak: 0, lastKill: -10, bestStreak: 0,
         queue: [], spawnIndex: 0, spawnIn: 0,
         readyAt: { meteor: 0, freeze: 0 }, freezeUntil: 0,
         bannerUntil: 0, toastUntil: 0, hudDirty: true,
@@ -1472,8 +1616,9 @@
       accumulator = 0;
       previousTime = undefined;
       get("result").hidden = true;
+      get("draft").hidden = true;
       get("pause-overlay").hidden = true;
-      announce("守护噜噜温泉", "先建塔，或立即召唤第 1 波", "clear", 3.2);
+      announce("樱谷温泉", "先在草地建塔，再召唤第一波", "clear", 3.2);
       updateHud();
     }
 
@@ -1495,7 +1640,95 @@
     }
 
     function canPlay() {
-      return !destroyed && !game.paused && game.phase !== "ended";
+      return !destroyed && !game.paused && game.phase !== "ended" && game.phase !== "draft";
+    }
+
+    function towerStats({def, level}) {
+      const base = def.levels[level];
+      const speed = (game.charms.has("swift") ? 1.2 : 1) * (game.time < game.frenzyUntil ? 1.75 : 1);
+      return {
+        ...base,
+        interval: base.interval / speed,
+        range: Math.round(base.range * (game.charms.has("reach") ? 1.16 : 1)),
+        damage: Math.round(base.damage * (game.charms.has("ember") ? 1.18 : 1)),
+      };
+    }
+
+    function cooldown(type) {
+      return ULT_COOLDOWNS[type] * (game.charms.has("echo") ? 0.7 : 1);
+    }
+
+    function castFrenzy() {
+      if (!canPlay() || game.charge < CHARGE_MAX || game.time < game.frenzyUntil) return;
+      if (!game.enemies.some(e => e.hp > 0)) return deny("等怪物出现后再开启沸腾。");
+      game.charge = 0;
+      game.frenzyUntil = game.time + (game.charms.has("tide") ? 10 : 6);
+      for (const tower of game.towers.values()) {
+        tower.cooldown = 0;
+        ring(tower.x, tower.y, 55, "#ffca50");
+      }
+      ring(BASE.x, BASE.y, 1150, "#ffe396", 1);
+      toast("温泉沸腾！全塔攻速 +75%");
+      sound.upgrade();
+      updateHud();
+    }
+
+    function offerCharms() {
+      game.phase = "draft";
+      game.bannerUntil = game.toastUntil = 0;
+      const pool = Object.keys(CHARMS).filter(id => !game.charms.has(id));
+      game.options = [];
+      for (let i = 0; i < 3; i++) {
+        const id = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+        game.options.push(id);
+        const [symbol, name, desc] = CHARMS[id];
+        write("mark=" + i, symbol);
+        write("name=" + i, name);
+        write("desc=" + i, desc);
+      }
+      write("draft-title", "第 " + game.wave + " 波守住了，选一枚御守");
+      get("draft").hidden = false;
+      get("pick=0").focus({preventScroll:true});
+      updateHud();
+    }
+
+    function pickCharm(index) {
+      if (game.phase !== "draft") return;
+      const id = game.options[index];
+      game.charms.add(id);
+      if (id === "bounty") game.gold += 160;
+      if (id === "heart") game.lives = Math.min(START_LIVES, game.lives + 5);
+      if (id === "echo") {
+        for (const key of Object.keys(ULT_COOLDOWNS)) {
+          game.readyAt[key] = game.time + Math.max(0, game.readyAt[key] - game.time) * 0.7;
+        }
+      }
+      get("draft").hidden = true;
+      game.phase = "prep";
+      sound.upgrade();
+      announce(CHARMS[id][1], CHARMS[id][2], "clear", 2.4);
+      canvas.focus({preventScroll:true});
+      updateHud();
+    }
+
+    function updateBattleHud() {
+      const left = game.frenzyUntil - game.time;
+      const ready = game.charge === CHARGE_MAX;
+      const hot = left > 0;
+      const button = get("frenzy");
+      const state = hot ? "hot" : ready ? "ready" : "charging";
+      if (button.dataset.state !== state) button.dataset.state = state;
+      button.disabled = !canPlay() || !ready || hot;
+      write("heat", hot ? "攻速 +75% · " + Math.ceil(left) + "秒" :
+        ready ? "点击沸腾 · R" : "沸腾 " + game.charge + "/" + CHARGE_MAX);
+      const percent = hot ? left / (game.charms.has("tide") ? 10 : 6) : game.charge / CHARGE_MAX;
+      get("heat-bar").style.width = Math.round(percent * 100) + "%";
+      const boss = game.enemies.find(e => e.def.boss && e.hp > 0);
+      const streak = game.streak >= 3 && game.time - game.lastKill <= 1.6;
+      get("status").hidden = !boss && !streak;
+      if (boss) write("status", boss.name + "  " + Math.ceil(100 * boss.hp / boss.maxHp) + "%" +
+        (boss.shield > 0 ? "  护盾 " + boss.shield : boss.raging ? "  狂暴" : ""));
+      else if (streak) write("status", game.streak + " 连斩！");
     }
 
     function cellAt(event) {
@@ -1528,11 +1761,11 @@
         game.build = null;
         sound.click();
       } else {
-        if (!CELL_MASK[cell]) return deny("这里是道路或温泉区域，请选一块可建造的草地。");
+        if (!CELL_MASK[cell]) return deny("请选择空旷草地，避开道路和景物。");
         const def = TOWER_DEFS[game.build || "orange"];
         if (game.gold < def.cost) return deny("金币不足，击退怪物后再来建塔。");
         const { x, y } = cellCenter(cell);
-        game.selected = { cell, x, y, def, level: 0, invested: def.cost, cooldown: 0, angle: -Math.PI / 2 };
+        game.selected = { priority: 0, fired: -1, cell, x, y, def, level: 0, invested: def.cost, cooldown: 0, angle: -Math.PI / 2 };
         game.towers.set(cell, game.selected);
         game.build = null;
         game.gold -= def.cost;
@@ -1578,15 +1811,25 @@
 
     function startWave() {
       if (!canPlay() || game.phase !== "prep" || game.wave >= MAX_WAVES) return;
+      if (!game.wave && !game.towers.size) return deny("先点草地，建一座塔再出发吧！");
       game.wave += 1;
       game.phase = "wave";
       game.queue = Object.entries(WAVE_GROUPS[game.wave - 1]).flatMap(([type, count]) => Array(count).fill(type));
+      // Mix the escorts so healers and bosses arrive with the pack.
+      if (game.wave >= 4) {
+        const groups = Object.entries(WAVE_GROUPS[game.wave - 1]);
+        const mixed = [];
+        for (const [type, count] of groups) {
+          for (let i = 0; i < count; i++) mixed.push({type, order: type === "boss" ? 0.58 : (i + 0.5) / count});
+        }
+        game.queue = mixed.sort((a,b) => a.order - b.order).map(item => item.type);
+      }
       game.spawnIndex = 0;
       game.spawnIn = 0;
       const boss = game.wave % 5 === 0;
       if (boss) {
         const index = game.wave / 5 - 1;
-        announce("第 " + game.wave + " 波 · " + BOSS_NAMES[index], BOSS_TITLES[index], "boss", 4);
+        announce("第 " + game.wave + " 波 · " + BOSS_NAMES[index], BOSS_TITLES[index] + " · 半血开盾并加速", "boss", 4);
         sound.boss();
       } else {
         announce("第 " + game.wave + " 波来袭", game.queue.length + " 只怪物正在接近温泉", "wave");
@@ -1597,7 +1840,7 @@
 
     function spawn(type) {
       const def = ENEMY_DEFS[type];
-      const hpScale = def.boss ? Math.pow(1.095, game.wave - 5) : Math.pow(1.09, game.wave - 1);
+      const hpScale = def.boss ? 1.5 * Math.pow(1.18, game.wave - 5) : Math.pow(1.155, game.wave - 1);
       const maxHp = Math.round(def.hp * hpScale);
       game.enemies.push({
         ...PATH.at(0), def, type, hp: maxHp, maxHp, progress: 0,
@@ -1609,13 +1852,45 @@
 
     function hurtEnemy(enemy, amount, color, pierce = false) {
       if (enemy.hp <= 0) return;
-      const damage = Math.max(1, Math.round(amount * (pierce ? 1 : 1 - (enemy.def.armor || 0))));
+      const chilled = game.time < Math.max(game.freezeUntil, enemy.slowUntil);
+      const multiplier = (chilled && game.charms.has("frost") ? 1.4 : 1)
+        * (enemy.def.armor && game.charms.has("hunter") ? 1.35 : 1);
+      let damage = Math.max(1, Math.round(amount * multiplier * (pierce ? 1 : 1 - (enemy.def.armor || 0))));
+      if (enemy.shield > 0) {
+        const absorbed = Math.min(damage, enemy.shield);
+        enemy.shield -= absorbed;
+        damage -= absorbed;
+        if (!enemy.shield) {
+          burst(enemy.x, enemy.y, "#9cf6ff", 24, 145);
+          floatingText(enemy.x, enemy.y - 38, "破盾", "#bffaff", 23);
+        }
+        if (!damage) return;
+      }
       enemy.hp = Math.max(0, enemy.hp - damage);
       enemy.hit = 0.11;
-      floatingText(enemy.x, enemy.y - enemy.def.radius, String(damage), color, damage >= 80 ? 23 : 16);
+      if (game.time >= (enemy.nextLabel || 0)) {
+        floatingText(enemy.x, enemy.y - enemy.def.radius, String(damage), color, damage >= 80 ? 23 : 16);
+        enemy.nextLabel = game.time + 0.22;
+      }
+      if (enemy.def.boss && !enemy.raging && enemy.hp > 0 && enemy.hp <= enemy.maxHp * 0.5) {
+        enemy.raging = true;
+        enemy.speed *= 1.55;
+        enemy.shield = Math.ceil(enemy.maxHp * 0.22);
+        ring(enemy.x, enemy.y, 160, "#68edff", 0.68);
+        toast(enemy.name + " 狂暴！护盾开启，移速 +55%");
+        sound.boss();
+      }
       if (enemy.hp > 0) return;
       const reward = enemy.def.reward + Math.floor((game.wave - 1) / 4);
       game.kills += 1;
+      game.streak = game.time - game.lastKill <= 1.6 ? game.streak + 1 : 1;
+      game.lastKill = game.time;
+      game.bestStreak = Math.max(game.bestStreak, game.streak);
+      game.charge = Math.min(CHARGE_MAX, game.charge + (enemy.def.boss ? 5 : 1));
+      if (game.streak % 5 === 0) {
+        game.score += 50;
+        floatingText(clamp(enemy.x, 72, 922), enemy.y - 35, game.streak + " 连斩", "#ffe085", 24);
+      }
       game.gold += reward;
       game.score += reward * 4;
       game.hudDirty = true;
@@ -1668,10 +1943,14 @@
       }
     }
 
-    function frontTargets(x, y, range, limit = 1) {
+    function frontTargets(x, y, range, limit, priority) {
       const inRange = game.enemies.filter((enemy) => enemy.hp > 0 &&
         dist2(x, y, enemy.x, enemy.y) <= range ** 2);
-      inRange.sort((a, b) => b.progress - a.progress);
+      inRange.sort((a, b) => {
+        if (priority === 1 && a.hp !== b.hp) return b.hp - a.hp;
+        if (priority === 2 && Boolean(a.def.heal) !== Boolean(b.def.heal)) return a.def.heal ? -1 : 1;
+        return b.progress - a.progress;
+      });
       return inRange.slice(0, limit);
     }
 
@@ -1746,17 +2025,18 @@
     }
 
     function updateTowers(dt) {
+      if (!game.enemies.length) return;
       for (const tower of game.towers.values()) {
         tower.cooldown = Math.max(0, tower.cooldown - dt);
-        const stats = tower.def.levels[tower.level];
+        if (tower.cooldown > 0) continue;
+        const stats = towerStats(tower);
         const limit = stats.targets || (tower.def.id === "orange" && tower.level === 2 ? 2 : 1);
-        const targets = frontTargets(tower.x, tower.y, stats.range, limit);
+        const targets = frontTargets(tower.x, tower.y, stats.range, limit, tower.priority);
         if (!targets.length) continue;
         const target = targets[0];
         const angle = Math.atan2(target.y - tower.y, target.x - tower.x);
-        tower.angle = angleLerp(tower.angle, angle, dt * 15);
-        if (tower.cooldown > 0) continue;
         tower.angle = angle;
+        tower.fired = game.time;
         tower.cooldown = stats.interval;
         fire(tower, stats, targets);
       }
@@ -1789,6 +2069,7 @@
         if (shot.age < shot.duration) return true;
         const { x, y } = shot.end;
         ring(x, y, shot.splash, shot.color, 0.55);
+        if (!reducedMotion) pulse("flare",{x,y,radius:shot.splash},.32);
         burst(x, y, shot.color, shot.kind === "meteor" ? 16 : 11, 150);
         if (shot.kind === "meteor") {
           if (shot.target?.hp > 0) {
@@ -1813,7 +2094,7 @@
       if (!canPlay() || !Object.hasOwn(ULT_COOLDOWNS, type) || game.time < game.readyAt[type]) return;
       const enemies = game.enemies.filter((enemy) => enemy.hp > 0);
       if (!enemies.length) return deny("等怪物出现后再释放大招。");
-      game.readyAt[type] = game.time + ULT_COOLDOWNS[type];
+      game.readyAt[type] = game.time + cooldown(type);
       if (type === "freeze") {
         game.freezeUntil = game.time + 3.5;
         ring(WORLD_W / 2, WORLD_H / 2, 640, "#b6f2ff", 0.85);
@@ -1855,6 +2136,7 @@
       write("result-title", victory ? "温泉守住了！" : "温泉失守了");
       write("result-sub", victory ? "20 波怪物全数退去，噜噜等你来泡温泉！" : "换个布阵，再和噜噜守一次温泉吧。");
       write("result-score", formatNumber(score));
+      write("summary", "最高连斩 " + run.bestStreak + "  ·  御守 " + run.charms.size + " 枚");
       write("result-wave", wave + "/" + MAX_WAVES);
       write("result-kills", formatNumber(kills));
       write("report", "正在记录战绩…");
@@ -1877,7 +2159,10 @@
     }
 
     function step(dt) {
+      if (game.phase === "draft") return;
+      const wasHot = game.time < game.frenzyUntil;
       game.time += dt;
+      if (wasHot && game.time >= game.frenzyUntil) game.hudDirty = true;
       updateEffects(dt);
       if (game.phase === "ended") return;
       if (game.phase === "prep") {
@@ -1902,7 +2187,8 @@
       game.enemies = game.enemies.filter((enemy) => enemy.hp > 0);
       if (game.spawnIndex < game.queue.length || game.enemies.length) return;
 
-      const bonus = 32 + game.wave * 5;
+      const bonus = 32 + game.wave * 5 + (game.charms.has("bounty") ? 24 : 0);
+      if (game.charms.has("heart")) game.lives = Math.min(START_LIVES, game.lives + 1);
       game.gold += bonus;
       game.score += bonus * 2;
       game.shots = game.shots.filter((shot) => shot.kind === "meteor");
@@ -1912,6 +2198,7 @@
       game.hudDirty = true;
       announce("第 " + game.wave + " 波已击退", "守波奖励 +" + bonus + " 金币 · 准备下一波", "clear");
       sound.coin();
+      if (CHARM_WAVES.includes(game.wave)) offerCharms();
     }
 
     function pulse(kind, options, life) {
@@ -1928,7 +2215,7 @@
     }
 
     function burst(x, y, color, count, speed) {
-      const limit = Math.min(count, MAX_PARTICLES - game.particles.length);
+      const limit = Math.min(reducedMotion ? 0 : count, MAX_PARTICLES - game.particles.length);
       for (let i = 0; i < limit; i += 1) {
         const angle = Math.random() * TAU;
         const velocity = speed * (0.3 + Math.random() * 0.7);
@@ -1971,6 +2258,11 @@
     function updateHud() {
       const active = canPlay();
       const { selected, build, phase, wave } = game;
+      const scoutWave = Math.min(MAX_WAVES, wave + (phase === "prep" || phase === "draft" ? 1 : 0));
+      const preview = Object.entries(WAVE_GROUPS[scoutWave - 1]).map(([type, n]) =>
+        (type === "boss" ? BOSS_NAMES[scoutWave / 5 - 1] : ENEMY_DEFS[type].name) + "×" + n);
+      write("scout-title", "第 " + scoutWave + " 波");
+      write("scout", preview.join("  ·  "));
       write("gold", formatNumber(game.gold));
       write("lives", game.lives);
       write("wave", Math.max(1, wave) + "/" + MAX_WAVES);
@@ -1981,14 +2273,18 @@
       get("mute").setAttribute("aria-pressed", String(muted));
       write("pause", game.paused ? "▶" : "⏸");
       get("pause").setAttribute("aria-pressed", String(game.paused));
-      get("pause").disabled = phase === "ended";
+      get("pause").disabled = phase === "ended" || phase === "draft";
       get("speed").disabled = phase === "ended";
       root.dataset.building = String(active && !selected);
+      root.dataset.phase = phase;
+      write("charms", game.charms.size ? Array.from(game.charms, id => CHARMS[id][1].slice(0,2)).join(" · ") : "第 3 波后选御守");
+      get("charms").title = Array.from(game.charms, id => CHARMS[id][1] + " · " + CHARMS[id][2]).join(" / ");
       get("sel-empty").hidden = Boolean(selected);
       get("sel-body").hidden = !selected;
       if (selected) {
         const { def, level } = selected;
-        const stats = def.levels[level];
+        const stats = towerStats(selected);
+        write("target", "优先 · " + PRIORITIES[selected.priority]);
         const extra = {
           orange: ["攻速", (1 / stats.interval).toFixed(1) + "/s" + (level === 2 ? " ×2" : "")],
           ice: ["减速", Math.round(stats.slow * 100) + "%"],
@@ -2026,14 +2322,18 @@
     function updateTimedHud() {
       get("banner").classList.toggle("show", game.time < game.bannerUntil && game.phase !== "ended");
       get("toast").classList.toggle("show", game.time < game.toastUntil && game.phase !== "ended");
-      if (game.phase === "prep") {
-        write("next", "⚡ 召唤第 " + (game.wave + 1) + " 波 · " + Math.ceil(game.prep) + " 秒");
+      updateBattleHud();
+      if (game.phase === "draft") {
+        write("next", "请选择御守");
+      } else if (game.phase === "prep") {
+        write("next", !game.wave ? "召唤第 1 波  ▶" : "⚡ 召唤第 " + (game.wave + 1) + " 波 · " + Math.ceil(game.prep) + " 秒");
       } else if (game.phase === "wave") {
         write("next", "🌊 第 " + game.wave + " 波进行中 · 待入场 " + (game.queue.length - game.spawnIndex));
       } else {
         write("next", "本局结束");
       }
-      for (const [type, duration] of Object.entries(ULT_COOLDOWNS)) {
+      for (const type of Object.keys(ULT_COOLDOWNS)) {
+        const duration = cooldown(type);
         const left = Math.max(0, game.readyAt[type] - game.time);
         const ready = left === 0;
         const button = get("ult=" + type);
@@ -2060,6 +2360,167 @@
       context.stroke();
     }
 
+    function box(c, x, y, w, h, r, fill) {
+      roundRectPath(c,x,y,w,h,r);
+      c.fillStyle = fill;
+      c.fill();
+    }
+
+    function polygon(c, points, color, edge, width = 2) {
+      c.beginPath();
+      for (let i = 0; i < points.length; i += 2) {
+        if (i) c.lineTo(points[i], points[i+1]);
+        else c.moveTo(points[i], points[i+1]);
+      }
+      c.closePath();
+      c.fillStyle = color;
+      c.fill();
+      if (edge) { c.lineWidth = width; c.strokeStyle = edge; c.stroke(); }
+    }
+
+    function glow(c, x, y, radius, color, strength) {
+      const halo = c.createRadialGradient(x,y,0,x,y,radius);
+      halo.addColorStop(0,rgba(color,strength));
+      halo.addColorStop(1,rgba(color,0));
+      c.fillStyle = halo;
+      c.fillRect(x-radius,y-radius,radius*2,radius*2);
+    }
+
+    // Cache the intricate tree crowns, river stones and lanterns on the terrain layer.
+    function garden(c) {
+      const random = makeRng(72051);
+      const night = theme === THEME_PRESETS.night;
+      function tree(x,y,r,sakura) {
+        const palette = sakura ? (night ? ["#422d61","#704d91","#a370ac","#eaaacc"] :
+          ["#aa5670","#e47b96","#ffa6b9","#ffdbcf"]) : (night ?
+          ["#0b2036","#143953","#206076","#3f8590"] : ["#295e53","#398961","#6ab65e","#b3da6b"]);
+        ellipse(c,x+6,y+r*0.62,r*1.15,r*0.61,rgba(theme.shadow,0.36));
+        box(c,x-r*.13,y,r*.26,r*.94,4,"#714d37");
+        for (let j = 0; j < 9; j++) {
+          const angle = j * 2.4;
+          const a = j === 8 ? x : x + Math.cos(angle)*r*.59;
+          const b = j === 8 ? y-r*.31 : y + Math.sin(angle)*r*.41;
+          const size = r*(.39 + random()*.2);
+          ellipse(c,a,b+5,size,size*.88,palette[0]);
+          ellipse(c,a,b,size,size*.89,palette[1]);
+          for (let i=0;i<13;i++) {
+            const phi = random()*TAU, d = random()*.85;
+            const px = a+Math.cos(phi)*size*d, py = b+Math.sin(phi)*size*d*.8;
+            const rad = size*(.17+random()*.29);
+            ellipse(c,px,py-3,rad,rad*.8,palette[py<b+3 ? 2 : 1]);
+            if (py<b) ellipse(c,px-1,py-rad*.44-3,rad*.55,rad*.32,palette[3],-.3);
+          }
+        }
+      }
+      function lantern(x,y) {
+        box(c,x-3,y-35,6,38,2,"#53382e");
+        glow(c,x,y-24,night ? 65 : 32,"#ffc946",.8);
+        box(c,x-8,y-36,16,23,6,"#af3927");
+        box(c,x-6,y-35,12,18,5,"#ff8639");
+        box(c,x-3,y-33,6,14,3,"#ffe090");
+        polygon(c,[x-13,y-35,x,y-44,x+13,y-35],"#254d47","#372f30");
+        box(c,x-9,y-17,18,4,1,"#66392b");
+      }
+      // Koi spring in the central clearing.
+      const px = 507, py = 365;
+      for (const [rx,ry,dy,color] of [[73,55,5,theme.shadow],[72,54,0,theme.stoneLight],
+        [63,46,0,theme.waterDeep],[59,40,4,theme.water]]) ellipse(c,px,py+dy,rx,ry,color);
+      for (let i=0;i<26;i++) {
+        const a = i*TAU/26;
+        const x = px+Math.cos(a)*67, y = py+Math.sin(a)*50;
+        ellipse(c,x,y+2,10,7,theme.stoneDark,a+1.57);
+        ellipse(c,x-1,y-1,9,6,i%3 ? theme.stoneLight : theme.stone,a+1.57);
+      }
+      for (let i=0;i<9;i++) {
+        const x = px+Math.sin(i*8)*38, y = py+Math.cos(i*4)*24;
+        ellipse(c,x,y,5+random()*6,1,"#fff9");
+      }
+      for (let i=0;i<4;i++) {
+        const x=px-44+random()*16, y=py-18+i*10;
+        ellipse(c,x,y,10,6,"#388667");
+        ellipse(c,x-1,y-2,9,5,"#89c961");
+        if (i===1) ellipse(c,x,y-5,5,4,"#ffdfeb");
+      }
+      // A pair of stone-lined banks below the timber bridge.
+      for (let x=20;x<395;x+=43) {
+        box(c,x,508,38,7,3,theme.woodDark);
+        box(c,x,508,38,3,2,theme.woodLight);
+        box(c,x-6,492,10,30,3,"#965239");
+        ellipse(c,x-1,492,6,3,"#ffd372");
+      }
+      for (let x=-6;x<1050;x+=37+random()*36) {
+        tree(x,5+random()*14,28+random()*26,random()>.52);
+        tree(x,621+random()*30,30+random()*31,random()>.54);
+      }
+      for (let y=187;y<595;y+=43) tree(2,y,25+random()*14,y%3===1);
+      for (let y=82;y<458;y+=42) tree(998,y,26+random()*14,y%4===0);
+      for (const [x,y,r] of GROVES) tree(x,y,r,true);
+      for (const [x,y] of LAMPS) lantern(x,y);
+      // Vermilion gate at the mouth of the path.
+      for (const x of [18,78]) {
+        box(c,x-5,57,10,44,2,"#963829");
+        box(c,x-4,58,5,38,2,"#fd7951");
+        box(c,x-8,92,16,10,2,"#423632");
+        ellipse(c,x,77,5,8,"#ffbe50");
+      }
+      box(c,5,61,85,7,3,"#ad3828");
+      polygon(c,[0,42,22,46,74,46,96,42,90,54,7,54],"#26484b","#322d29",3);
+      box(c,8,53,80,6,2,"#ed613f");
+      box(c,31,57,34,26,3,"#55362b");
+      c.fillStyle="#ffdc8e";
+      c.font="bold 13px Microsoft YaHei,sans-serif";
+      c.textAlign="center";
+      c.fillText("入口",48,75);
+    }
+
+    function drawCurrent() {
+      const time = reducedMotion ? 0 : game.time;
+      for (let i=0;i<2;i++) {
+        const a = time*.69+i*Math.PI;
+        ctx.save();
+        ctx.translate(515+Math.cos(a)*29,368+Math.sin(a)*19);
+        ctx.rotate(Math.atan2(19*Math.cos(a),-29*Math.sin(a)));
+        polygon(ctx,[-6,0,-14,4,-12,-4],"#fff3d3");
+        ellipse(ctx,0,0,10,4.5,"#fff4dc");
+        ellipse(ctx,5,0,4,4,"#ea6137");
+        ellipse(ctx,-3,1,2.8,3,i ? "#f8a229" : "#373342");
+        ctx.restore();
+      }
+      if (game.phase !== "prep") return;
+      for (let d=70+(time*52)%135;d<PATH.total-65;d+=135) {
+        const {x,y,angle}=PATH.at(d);
+        ctx.save();
+        ctx.translate(x,y); ctx.rotate(angle);
+        polygon(ctx,[-6,-10,5,0,-6,10,0,10,11,0,0,-10],"#fff4c5","#89573366",1.5);
+        ctx.restore();
+      }
+    }
+
+    function drawLulu(x,y) {
+      const bob = reducedMotion ? 0 : 2*Math.sin(game.time*2.7);
+      ctx.save(); ctx.translate(x,y+bob);
+      for (const side of [-1,1]) {
+        ellipse(ctx,side*18,-17,6.5,7,"#784634");
+        ellipse(ctx,side*18,-17,4,4,"#b46e46");
+      }
+      ellipse(ctx,0,-1,23,21,"#703f31");
+      ellipse(ctx,0,-2,21,19,"#d28c50");
+      ellipse(ctx,0,-6,18,14,"#edb06b");
+      ellipse(ctx,0,6,14,10,"#ffe0a4");
+      for (const side of [-1,1]) {
+        ellipse(ctx,side*14,3,4,2.5,"#f48966");
+        line(ctx,[{x:side*8,y:-3},{x:side*13,y:-4}],"#553327",3);
+        ellipse(ctx,side*16,16,7,4,"#c8864a");
+      }
+      ellipse(ctx,0,2,4,3,"#563327");
+      line(ctx,[{x:0,y:3},{x:0,y:8}],"#653527",2);
+      ellipse(ctx,1,-24,10,8,"#d45d1e");
+      ellipse(ctx,1,-26,9,7,"#ff9c23");
+      ellipse(ctx,-2,-28,3,1.4,"#ffe794");
+      ellipse(ctx,6,-33,6,2.5,"#428344",-.42);
+      ctx.restore();
+    }
+
     function renderTerrain() {
       const ground = terrainCtx;
       ground.setTransform(terrain.width / WORLD_W, 0, 0, terrain.height / WORLD_H, 0, 0);
@@ -2077,6 +2538,9 @@
       for (let cell = 0; cell < CELL_MASK.length; cell += 1) {
         if (!CELL_MASK[cell]) continue;
         const { x, y } = cellCenter(cell);
+        ground.fillStyle = rgba("#ffffff",0.052);
+        roundRectPath(ground,x-18,y-18,36,36,7);
+        ground.fill();
         ground.strokeStyle = theme.gridLine;
         ground.lineWidth = 1;
         ground.strokeRect(x - CELL / 2 + 0.5, y - CELL / 2 + 0.5, CELL, CELL);
@@ -2124,16 +2588,22 @@
           ellipse(ground, x - dx, y - dy, 2, 2, theme.woodLight);
         }
       }
+      const rand = makeRng(733);
+      for (let d=0;d<PATH.total;d+=6) {
+        const {x,y,angle} = PATH.at(d);
+        const offset = (rand()-.5)*44;
+        if (d < 520 || d > 910) {
+          ellipse(ground, x-Math.sin(angle)*offset, y+Math.cos(angle)*offset,
+            1+rand()*5,1+rand()*2,rgba(rand()>.5 ? theme.stoneDark : "#fff",.24),angle);
+        }
+      }
       for (const moss of SCENE.pathMoss) {
         const { x, y, angle } = PATH.at(moss.d);
         const side = moss.side * (ROAD_HALF + 2);
         ellipse(ground, x - Math.sin(angle) * side, y + Math.cos(angle) * side,
           moss.size, moss.size * 0.46, theme.moss, angle);
       }
-      ground.textAlign = "center";
-      ground.fillStyle = theme.label;
-      ground.font = "bold 15px system-ui";
-      ground.fillText("怪物入口", 44, 77);
+      garden(ground);
       terrainDirty = false;
     }
 
@@ -2155,21 +2625,7 @@
         ellipse(ctx, x - 28 + i * 28 + Math.sin(drift * TAU) * 6, y - 15 - drift * 29,
           5 + drift * 5, 4 + drift * 6, rgba("#ffffff", (1 - drift) * 0.33));
       }
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(x, y - 19, 18, 0, TAU);
-      ctx.clip();
-      if (lulu?.complete && lulu.naturalWidth) {
-        const size = Math.min(lulu.naturalWidth, lulu.naturalHeight);
-        ctx.drawImage(lulu, (lulu.naturalWidth - size) / 2, (lulu.naturalHeight - size) / 2,
-          size, size, x - 18, y - 37, 36, 36);
-      } else {
-        ellipse(ctx, x, y - 19, 18, 18, "#ffe8af");
-        ctx.font = "25px system-ui";
-        ctx.textAlign = "center";
-        ctx.fillText("♨️", x, y - 9);
-      }
-      ctx.restore();
+      drawLulu(x,y-12);
       ctx.fillStyle = theme.label;
       ctx.font = "bold 15px system-ui";
       ctx.textAlign = "center";
@@ -2194,9 +2650,17 @@
     }
 
     function drawBuildOverlay() {
+      if (game.build && game.phase === "prep" && !game.paused) {
+        for (let i=0;i<CELL_MASK.length;i++) {
+          if (!CELL_MASK[i] || game.towers.has(i)) continue;
+          const {x,y} = cellCenter(i);
+          box(ctx,x-5,y-1,10,2,1,"#fffff59c");
+          box(ctx,x-1,y-5,2,10,1,"#fffff59c");
+        }
+      }
       if (game.selected) {
-        const { x, y, level, def } = game.selected;
-        drawRange(x, y, def.levels[level].range, def.glow);
+        const { x, y, def } = game.selected;
+        drawRange(x, y, towerStats(game.selected).range, def.glow);
       }
       if (game.hover === null || !canPlay()) return;
       const { x, y } = cellCenter(game.hover);
@@ -2210,24 +2674,95 @@
       roundRectPath(ctx, x - 19, y - 19, 38, 38, 7);
       ctx.fill();
       ctx.stroke();
-      if (!tower && allowed) drawRange(x, y, def.levels[0].range, color);
+      if (!tower && allowed) drawRange(x, y, towerStats({def,level:0}).range, color);
+    }
+
+    // The dock and the battlefield share one set of hand-drawn tower silhouettes.
+    function paintTower(c, def, level, angle, recoil, active) {
+      const ink="#49342e", gold="#ffe59a";
+      c.save();
+      c.lineJoin = c.lineCap = "round";
+      c.scale(1+level*.065,1+level*.065);
+      ellipse(c,2,10,21,12,"#23352855");
+      for (const [dy,r,color] of [[7,20,ink],[5,18,"#955138"],[0,19,ink],[-1,17,"#f7ca78"],[-3,14,def.color]]) {
+        ellipse(c,0,dy,r,r*.68,color);
+      }
+      if (active) glow(c,0,0,33,def.glow,.68);
+      c.save();
+      c.translate(0,-5);
+      c.rotate(angle);
+      c.translate(-recoil*5,0);
+      if (def.id === "orange") {
+        for (const n of level===2 ? [-4,4] : [0]) {
+          box(c,4,n-2,19,4,2,ink);
+          polygon(c,[18,n-5,27,n,18,n+5],gold,ink,1.5);
+        }
+        line(c,[{x:5,y:-13},{x:13,y:0},{x:5,y:13}],ink,5);
+        line(c,[{x:5,y:-13},{x:13,y:0},{x:5,y:13}],gold,2.5);
+      } else if (def.id === "lava") {
+        box(c,0,-8,25,16,3,ink);
+        box(c,2,-6,21,12,2,"#524a60");
+        box(c,3,-5,16,4,2,"#938694");
+        box(c,17,-9,8,18,2,ink);
+        box(c,19,-7,4,14,1,"#ffac4c");
+      }
+      if (recoil>0) glow(c,25,0,recoil*17,"#fff9bf",1);
+      c.restore();
+      if (def.id === "ice") {
+        for (const side of [-1,1]) {
+          polygon(c,[0,0,side*15,-14,side*13,0,side*7,5],"#6acffa","#28587d");
+          polygon(c,[0,5,side*10,-10,0,-26],side<0 ? "#dbfcff":"#45aeec","#275776");
+        }
+        polygon(c,[-5,-10,0,-21,0,-4],"white");
+      } else if (def.id === "thunder") {
+        ellipse(c,0,-10,14,14,"#442d65");
+        ellipse(c,0,-11,12,12,"#8460e5");
+        ellipse(c,-3,-15,8,5,"#bfa0ff");
+        polygon(c,[4,-25,-10,-7,-2,-7,-5,4,11,-14,2,-14],"#fff397","#533672",1.4);
+      } else if (def.id === "orange") {
+        ellipse(c,-2,-7,12,11,ink);
+        ellipse(c,-2,-7,10,9,"#ff822a");
+        ellipse(c,-5,-11,5,2.8,"#ffdb79",-.43);
+        ellipse(c,2,-17,7,3.5,"#337a41",-.55);
+        ellipse(c,2,-18,5,1.5,"#a7df66",-.55);
+      } else {
+        ellipse(c,-4,-6,12,12,ink);
+        ellipse(c,-4,-6,10,10,"#d6351c");
+        polygon(c,[-8,1,-12,-8,-7,-6,-4,-20,3,-8,4,-2,-1,2],"#ff882e");
+        polygon(c,[-6,0,-4,-10,1,0],"#fff6ab");
+      }
+      for (let i=0;i<=level;i++) {
+        const x=(i-level/2)*8;
+        polygon(c,[x,9,x+4,13,x,17,x-4,13],gold,ink,1.5);
+      }
+      c.restore();
     }
 
     function drawTower(tower) {
-      const { x, y, def, level, angle } = tower;
-      const size = 16 + level * 2;
-      ellipse(ctx, x + 2, y + 8, size + 5, size * 0.68, rgba(theme.shadow, 0.34));
-      ellipse(ctx, x, y + 3, size + 3, size * 0.86, theme.stoneDark);
-      ellipse(ctx, x, y, size + 3, size * 0.86, theme.stoneLight);
-      ellipse(ctx, x, y - 3, size, size * 0.84, def.color);
-      const tip = { x: x + Math.cos(angle) * (size + 9), y: y + Math.sin(angle) * (size + 9) };
-      line(ctx, [{ x, y }, tip], rgba(theme.shadow, 0.75), def.id === "lava" ? 12 : 7);
-      line(ctx, [{ x, y }, tip], def.glow, def.id === "lava" ? 7 : 3);
-      ctx.font = (21 + level * 2) + "px system-ui";
-      ctx.textAlign = "center";
-      ctx.fillText(def.icon, x, y + 6);
-      for (let i = 0; i <= level; i += 1) {
-        ellipse(ctx, x + (i - level / 2) * 7, y + size + 2, 3, 3, def.glow);
+      const {x,y,def,level,angle} = tower;
+      const recoil = reducedMotion ? 0 : Math.max(0,1-(game.time-tower.fired)*7);
+      ctx.save();
+      ctx.translate(x,y);
+      if (game.time < game.frenzyUntil) {
+        glow(ctx,0,0,43,"#ff8e1a",.85);
+        const a=reducedMotion ? 0 : game.time*4;
+        for (let i=0;i<3;i++) {
+          ctx.beginPath();
+          ctx.arc(0,0,26,a+i*TAU/3,a+i*TAU/3+1.4);
+          ctx.strokeStyle="#ffed80"; ctx.lineWidth=3; ctx.stroke();
+        }
+      }
+      paintTower(ctx,def,level,angle,recoil,game.time < game.frenzyUntil);
+      ctx.restore();
+    }
+
+    function paintDock() {
+      for (const id of TOWER_ORDER) {
+        const icon=get("tower="+id).querySelector(".td-build-icon");
+        const c=icon.getContext("2d");
+        if (!c) continue;
+        c.setTransform(2,0,0,2,29,31);
+        paintTower(c,TOWER_DEFS[id],0,-.67,0,false);
       }
     }
 
@@ -2261,6 +2796,23 @@
           ctx.fill();
         }
       }
+      if (enemy.type === "slime") {
+        ellipse(ctx,x,bodyY-r,6,5,"#ec7e1c");
+        ellipse(ctx,x+3,bodyY-r-5,4,2,"#3d8040",-.48);
+      } else if (enemy.type === "runner") {
+        for (const sign of [-1,1]) polygon(ctx,[x+sign*5,bodyY-4,x+sign*15,bodyY-14,x+sign*10,bodyY],def.accent,def.dark,1.5);
+      } else if (enemy.type === "armored") {
+        polygon(ctx,[x-r,bodyY-3,x-10,bodyY-13,x+10,bodyY-13,x+r,bodyY-3,x,bodyY-6],"#8aa1aa","#46505c");
+      }
+      if (enemy.def.boss) {
+        const aura = enemy.shield>0 ? "#69f7ff" : enemy.raging ? "#ff4636" : "#ffb343";
+        ctx.beginPath();
+        ctx.arc(x,bodyY,r+7,0,TAU);
+        ctx.fillStyle=rgba(aura,.16); ctx.fill();
+        ctx.strokeStyle=aura; ctx.lineWidth=3; ctx.stroke();
+        polygon(ctx,[x-15,bodyY-33,x-6,bodyY-26,x,bodyY-39,x+6,bodyY-26,x+15,bodyY-33,x+12,bodyY-19,x-12,bodyY-19],
+          "#ffd159","#793939");
+      }
       if (enemy.type === "healer") {
         line(ctx, [{ x: x - 5, y: bodyY - r }, { x: x + 5, y: bodyY - r }], def.accent, 3);
         line(ctx, [{ x, y: bodyY - r - 5 }, { x, y: bodyY - r + 5 }], def.accent, 3);
@@ -2271,6 +2823,7 @@
         ctx.rotate(Math.PI / 4);
         ctx.strokeStyle = "#dffaff";
         ctx.strokeRect(-r * 0.79, -r * 0.79, r * 1.58, r * 1.58);
+        polygon(ctx,[-r,-r,0,r,r,-r],"#bff7ff66","#edffff",1);
         ctx.restore();
       }
       const width = def.boss ? 80 : r * 2;
@@ -2304,7 +2857,16 @@
       const k = meteor ? easeInQuad(t) : t;
       const x = lerp(shot.from.x, shot.end.x, k);
       const y = lerp(shot.from.y, shot.end.y, k) - (meteor ? 0 : Math.sin(t * Math.PI) * 67);
-      if (meteor) line(ctx, [{ x: x + 25, y: y - 70 }, { x, y }], "rgba(255,127,48,0.7)", 12);
+      if (meteor) {
+        polygon(ctx,[x-10,y-5,x+46,y-126,x+11,y+3],"#ff643ab3");
+        polygon(ctx,[x-6,y-4,x+31,y-85,x+6,y+1],"#ffe09d");
+        ctx.beginPath();
+        ctx.arc(shot.end.x,shot.end.y,9+25*(1-t),0,TAU);
+        ctx.strokeStyle="#ff4a27bb"; ctx.lineWidth=2; ctx.stroke();
+      } else {
+        line(ctx,[{x:lerp(shot.from.x,shot.end.x,Math.max(0,t-.12)),y:lerp(shot.from.y,shot.end.y,Math.max(0,t-.12))-Math.sin(Math.max(0,t-.12)*Math.PI)*67},{x,y}],"#ffb448c9",7);
+      }
+      glow(ctx,x,y,meteor ? 42 : 25,"#ff8c16",.88);
       ellipse(ctx, x, y, meteor ? 19 : 13, meteor ? 19 : 13, rgba(shot.color, 0.25));
       ellipse(ctx, x, y, meteor ? 11 : 8, meteor ? 11 : 8, "#f77937");
       ellipse(ctx, x, y, meteor ? 6 : 4, meteor ? 6 : 4, "#fff0a6");
@@ -2314,14 +2876,25 @@
       for (const particle of game.particles) {
         ctx.globalAlpha = 1 - particle.age / particle.life;
         ctx.fillStyle = particle.color;
-        ctx.fillRect(particle.x, particle.y, particle.size, particle.size);
+        const {x, y, size, vx, vy} = particle;
+        line(ctx,[{x:x-vx*.037,y:y-vy*.037},{x,y}],particle.color,size*.72);
       }
       for (const effect of game.effects) {
         const t = effect.age / effect.life;
         ctx.globalAlpha = 1 - t;
-        if (effect.kind === "ring") {
+        if (effect.kind === "flare") {
+          const {x,y,radius} = effect;
+          glow(ctx,x,y,radius,"#ff7426",.9);
+          for (let i=0;i<8;i++) {
+            const a=i*TAU/8+.23;
+            const dx=Math.cos(a)*radius, dy=Math.sin(a)*radius;
+            const k=.3+.7*t;
+            polygon(ctx,[x+dx*t,y+dy*t,x+dx*k-dy*.08,y+dy*k+dx*.08,
+              x+dx*(k+.2),y+dy*(k+.2),x+dx*k+dy*.08,y+dy*k-dx*.08],"#fff6b2");
+          }
+        } else if (effect.kind === "ring") {
           const radius = effect.radius * (0.18 + 0.82 * easeOutCubic(t));
-          ellipse(ctx, effect.x, effect.y, radius, radius, rgba(effect.color, 0.2));
+          ellipse(ctx, effect.x, effect.y, radius, radius, rgba(effect.color, effect.radius > 115 ? 0.035 : 0.12));
           ctx.strokeStyle = effect.color;
           ctx.lineWidth = 2 + 4 * (1 - t);
           ctx.stroke();
@@ -2364,6 +2937,7 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.drawImage(terrain, 0, 0, WORLD_W, WORLD_H);
+      drawCurrent();
       drawBuildOverlay();
       drawBase();
       for (const tower of game.towers.values()) drawTower(tower);
@@ -2421,7 +2995,7 @@
     }
 
     function togglePause() {
-      if (game.phase === "ended") return;
+      if (game.phase === "ended" || game.phase === "draft") return;
       game.paused = !game.paused;
       get("pause-overlay").hidden = !game.paused;
       updateHud();
@@ -2468,6 +3042,15 @@
     click("restart", restart);
     click("again", restart);
     click("next", startWave);
+    click("target", () => {
+      if (!canPlay() || !game.selected) return;
+      const tower = game.selected;
+      tower.priority = (tower.priority + 1) % PRIORITIES.length;
+      sound.click();
+      updateHud();
+    });
+    click("frenzy", castFrenzy);
+    for (let i = 0; i < 3; i++) click("pick=" + i, () => pickCharm(i));
     click("upgrade", upgrade);
     click("sell", () => {
       sell();
@@ -2495,7 +3078,12 @@
       const key = event.key.toLowerCase();
       if (key === " " && target.closest?.("button")) return;
       const type = TOWER_ORDER.find((id) => TOWER_DEFS[id].hotkey === key);
-      if (!type && !["q", "e", " ", "escape"].includes(key)) return;
+      if (game.phase === "draft" && ["1", "2", "3"].includes(key)) {
+        event.preventDefault();
+        pickCharm(Number(key) - 1);
+        return;
+      }
+      if (!type && !["q", "e", "r", " ", "escape"].includes(key)) return;
       event.preventDefault();
       sound.unlockFromGesture();
       if (type) chooseBuild(type);
@@ -2503,18 +3091,10 @@
       else if (key === "escape" && canPlay()) clearSelection();
       else if (key === "q") castUlt("meteor");
       else if (key === "e") castUlt("freeze");
+      else if (key === "r") castFrenzy();
     });
 
-    if (global.Image) {
-      lulu = new global.Image();
-      let triedFallback = false;
-      listen(lulu, "error", () => {
-        if (triedFallback) return;
-        triedFallback = true;
-        lulu.src = LULU_ART.fallback;
-      });
-      lulu.src = LULU_ART.primary;
-    }
+    paintDock();
     setTheme(doc.body?.dataset.theme);
     reset();
     render();
@@ -2529,7 +3109,6 @@
         for (const remove of listeners) remove();
         listeners.length = 0;
         sound.close();
-        lulu = null;
         root.remove();
       },
     };
@@ -2539,8 +3118,8 @@
     id: GAME_ID,
     name: "温泉保卫战",
     icon: "🏰",
-    subtitle: "布置四种防御塔，守护噜噜温泉的 20 波防线",
-    controlsHint: "点击草地建塔，点击已建塔升级或出售，Q / E 释放大招",
+    subtitle: "樱谷温泉 · 御守三选一，迎战四大狂暴首领",
+    controlsHint: "点草地建塔，点塔升级或切换优先目标，Q / E 释放大招，R 开启沸腾",
     mount,
   });
 })(typeof window !== "undefined" ? window : globalThis);
