@@ -1320,6 +1320,7 @@
       this.decor = { lily: [], bubbles: [], petals: [], posts: [], lights: [] };
       this.player = null;
       this.camera = { x: 0, y: 0, zoom: 0.9, targetZoom: 0.9, shake: 0 };
+      this.coarsePointer = global.matchMedia?.("(pointer: coarse)");
       this.motionPreference = global.matchMedia?.("(prefers-reduced-motion: reduce)");
       this.pointer = { x: 0, y: 0, active: false };
       this.aimAngle = -Math.PI / 2;
@@ -1460,7 +1461,7 @@
       if (this.destroyed || !this.root) return;
       const rect = this.root.getBoundingClientRect();
       const width = Math.max(280, Math.round(rect.width || this.root.clientWidth || 960));
-      const height = Math.max(420, Math.round(rect.height || this.root.clientHeight || 640));
+      const height = Math.max(220, Math.round(rect.height || this.root.clientHeight || 640));
       this.width = width;
       this.height = height;
       this.dpr = clamp(global.devicePixelRatio || 1, 1, 2);
@@ -4919,7 +4920,7 @@
       const boostPct = player ? clamp((player.length - BOOST_MIN_LENGTH) / 34, 0, 1) : 0;
       this.ui.boostTrack.style.width = `${boostPct * 100}%`;
       this.ui.boostPill.classList.toggle("is-active", !!(player && player.boost));
-      this.ui.boostLabel.textContent = player && player.boost ? "冲刺中 · 长度缓慢消耗" : "按住左键 / 空格冲刺";
+      this.ui.boostLabel.textContent = player && player.boost ? "冲刺中 · 长度缓慢消耗" : this.coarsePointer?.matches ? "长按冲刺按钮" : "按住左键 / 空格冲刺";
       const sorted = this._sortedAlive();
       const rank = player ? sorted.indexOf(player) + 1 : 0;
       if (player && !this.winAwarded && rank === 1 && this.rankOneHold > 0.05) {

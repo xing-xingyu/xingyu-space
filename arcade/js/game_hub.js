@@ -153,6 +153,7 @@
       canvas.addEventListener(type, e => release(e.pointerId), options);
     }
     global.addEventListener("blur", reset, options);
+    global.addEventListener("resize", reset, options);
     doc.addEventListener("visibilitychange", reset, options);
     return {
       direction(slot = 0) {
@@ -372,6 +373,179 @@
         #arcadeHubRoot :is(.arcade-card, .arcade-play, .arcade-cover-image) { transition: none; }
         #arcadeHubRoot :is(.arcade-card:hover, .arcade-play:hover, .arcade-play:active) { transform: none; }
       }
+      #arcadeHubRoot .arcade-turn { display:none; }
+      #page-game.arcade-wide #arcadeHubRoot .f4-foot { display:none; }
+      #page-game.arcade-wide #arcadeHubRoot .f4-foot-btns { display:flex; gap:6px; }
+      #page-game.arcade-wide #arcadeHubRoot .f4-fbtn {
+        background:#176484; border:1px solid #abe2e6; color:white; padding:6px;
+        border-radius:10px; cursor:pointer; font-size:12px;
+      }
+      #page-game.arcade-wide #arcadeHubRoot .f4-fbtn[hidden] { display:none; }
+      #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar { z-index:40; }
+      @media (orientation:portrait) {
+        #page-game.arcade-wide #arcadeHubRoot .arcade-turn {
+          display:block; text-align:center; margin:0 0 8px; font-size:13px; font-weight:bold;
+        }
+        #page-game.arcade-wide #arcadeHubRoot .arcade-tool-btn,
+        #page-game.arcade-wide #arcadeHubRoot .arcade-back { min-height:32px; font-size:12px; padding:4px 6px; }
+      }
+      @media (orientation:landscape) {
+        #page-game.arcade-wide.arcade-immersive {
+          width:100%; max-width:none; height:100vh; height:100dvh; box-sizing:border-box;
+          padding:max(3px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right))
+            max(3px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+          scrollbar-gutter:auto; animation:none; overflow:hidden; background:#132c32;
+        }
+        #page-game.arcade-wide #arcadeHubRoot {
+          max-width:none; display:grid; grid-template-columns:clamp(78px,8vw,108px) minmax(0,1fr);
+          grid-template-rows:minmax(0,1fr); gap:5px; height:100%; width:100%; margin:0;
+        }
+        #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar:not([hidden]) {
+          position:static; height:100%; padding:3px; margin:0; display:flex; flex-direction:column;
+          flex-wrap:nowrap; justify-content:center; justify-content:safe center; gap:6px;
+          overflow-y:auto; overflow-x:hidden; border:none; border-radius:12px; background:#1c4146; animation:none;
+        }
+        #page-game.arcade-wide #arcadeHubRoot :is(.arcade-toolbar-actions,.f4-foot-btns) {
+          width:100%; flex-flow:column nowrap; gap:5px;
+        }
+        #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar button {
+          width:100%; flex:none; margin:0; padding:4px 1px; line-height:1.3; font-size:clamp(11px,1.1vw,14px);
+          min-height:clamp(32px,10dvh,46px); border-radius:9px; font-weight:bold;
+        }
+        #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar button:not(.f4-fbtn) {
+          background:#305a5d; color:#fff6dc; border-color:#ffffff26; box-shadow:none;
+        }
+        #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar button:hover { filter:brightness(1.2); }
+        #page-game.arcade-wide #arcadePluginStage {
+          min-width:0; min-height:0; height:100%; display:grid; grid-template-columns:minmax(0,1fr);
+          grid-template-rows:minmax(0,1fr); align-items:center; overflow:auto; container-type:size; padding:0;
+        }
+        #page-game.arcade-wide #arcadePluginStage :is(.sv-root,.cs-root,.fish-4399-stage) {
+          width:100%; max-width:none; min-height:0; height:100%; border:none; border-radius:10px;
+        }
+        #page-game.arcade-wide .fish-4399-stage {
+          grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; background:#092f49;
+        }
+        #page-game.arcade-wide .fish-4399-stage > canvas {
+          width:min(100%,165.625cqh); max-width:none; height:auto; grid-area:1/1;
+        }
+        #page-game.arcade-wide .fish-4399-stage :is(.f4-menu,.f4-modal) {
+          position:absolute; inset:0; width:100%; height:100%; box-sizing:border-box;
+          grid-template-rows:minmax(0,1fr); padding:5px;
+        }
+        #page-game.arcade-wide .fish-4399-stage .f4-card { max-height:100%; box-sizing:border-box; }
+        #page-game.arcade-wide .fish-4399-stage .f4-skins { grid-template-columns:repeat(4,minmax(0,1fr)); }
+        #page-game.arcade-wide :is(.sv-overlay,.cs-overlay) { overflow:auto; justify-content:safe center; padding:7px; }
+        #page-game.arcade-wide .mg-root { max-width:min(100%,calc(145cqh + 184px)); }
+        #page-game.arcade-wide .mg-shell {
+          display:grid; grid-template-columns:minmax(0,1fr) 173px; grid-template-rows:1fr auto;
+          padding:4px; gap:5px; max-height:100cqh;
+        }
+        #page-game.arcade-wide .mg-stage { grid-area:1/1/3/2; align-self:center; }
+        #page-game.arcade-wide .mg-topbar { display:flex; flex-direction:column; justify-content:center; gap:5px; padding:0; }
+        #page-game.arcade-wide .mg-progress { width:100%; }
+        #page-game.arcade-wide :is(.mg-hud-left,.mg-hud-right,.mg-actionbar) { justify-content:center; flex-wrap:wrap; gap:4px; padding:0; }
+        #page-game.arcade-wide .mg-actionbar .mg-btn { min-height:32px; padding:4px 7px; font-size:12px; }
+        #page-game.arcade-wide .mg-actionbar :is(.mg-hint,kbd) { display:none; }
+        #page-game.arcade-wide .td-root {
+          width:min(100%,calc(156.25cqh + 198px)); margin:auto;
+        }
+        #page-game.arcade-wide .td-shell {
+          display:grid; grid-template-columns:minmax(0,1fr) clamp(205px,25cqw,275px);
+          align-items:start; gap:5px;
+        }
+        #page-game.arcade-wide .td-topbar { grid-column:1/-1; }
+        #page-game.arcade-wide .td-stage { min-height:0; align-self:center; }
+        #page-game.arcade-wide .td-builds { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        #page-game.arcade-wide .td-dock { align-self:stretch; }
+      }
+      @media (orientation:landscape) and (max-height:640px) {
+        #page-game.arcade-wide .td-root { width:min(100%,calc(156.25cqh + 143px)); }
+        #page-game.arcade-wide .td-topbar { flex-wrap:nowrap; padding:3px 5px; gap:4px; }
+        #page-game.arcade-wide .td-topbar .td-brand { display:none; }
+        #page-game.arcade-wide .td-stats { width:auto; order:0; margin:0 auto 0 0; gap:2px; flex-wrap:nowrap; }
+        #page-game.arcade-wide .td-stat { padding:3px 5px; font-size:10px; gap:1px; }
+        #page-game.arcade-wide .td-stat b { font-size:11px; }
+        #page-game.arcade-wide .td-tools { gap:2px; }
+        #page-game.arcade-wide .td-tool { width:28px; height:28px; }
+        #page-game.arcade-wide .td-dock { padding:4px; gap:4px; overflow:auto; max-height:calc(100cqh - 44px); }
+        #page-game.arcade-wide .td-builds { gap:4px; }
+        #page-game.arcade-wide .td-build {
+          display:grid; grid-template-columns:30px 1fr; min-height:36px; padding:0; gap:0; line-height:1;
+        }
+        #page-game.arcade-wide .td-build-icon { width:30px; height:30px; grid-row:span 2; }
+        #page-game.arcade-wide .td-build-name, #page-game.arcade-wide .td-build-cost { font-size:10px; }
+        #page-game.arcade-wide :is(.td-sel-icon,.td-build-key,.td-ult-copy small,.td-ult-icon,.td-heat small) { display:none; }
+        #page-game.arcade-wide .td-side { gap:4px; display:grid; grid-template-columns:1fr 1.2fr; }
+        #page-game.arcade-wide :is(.td-selected,.td-ults) { grid-column:1/-1; min-height:0; }
+        #page-game.arcade-wide .td-selected { padding:3px; }
+        #page-game.arcade-wide .td-sel-empty { font-size:11px; }
+        #page-game.arcade-wide .td-sel-body { gap:3px; }
+        #page-game.arcade-wide .td-sel-head { gap:3px; }
+        #page-game.arcade-wide .td-sel-title b { font-size:11px; }
+        #page-game.arcade-wide .td-target { padding:4px; }
+        #page-game.arcade-wide .td-sel-stats { gap:3px; }
+        #page-game.arcade-wide .td-ult { padding:3px; min-height:34px; text-align:center; }
+        #page-game.arcade-wide .td-ult-cd { position:static; display:block; }
+        #page-game.arcade-wide :is(.td-next,.td-heat) { min-height:32px; padding:3px; font-size:10px; white-space:normal; justify-content:center; }
+        #page-game.arcade-wide .td-scout { font-size:10px; gap:4px; line-height:1.2; }
+        #page-game.arcade-wide .td-options button { width:19cqw; padding:7px 3px; font-size:12px; gap:3px; }
+        #page-game.arcade-wide .td-options i { width:30px; font-size:17px; }
+        #page-game.arcade-wide .td-options span { font-size:10px; }
+        #page-game.arcade-wide .td-draft h3 { font-size:13px; margin:0 0 6px; }
+        #page-game.arcade-wide .td-draft small { font-size:10px; }
+      }
+      @media (orientation:landscape) {
+        #page-game.arcade-wide .fish-4399-stage .f4-menu .f4-card {
+          display:flex; flex-direction:column; gap:6px; padding:10px; scroll-padding-top:48px;
+        }
+        #page-game.arcade-wide .f4-menu .f4-card > * { flex-shrink:0; }
+        #page-game.arcade-wide .f4-menu .f4-head { order:-2; }
+        #page-game.arcade-wide .fish-4399-stage .f4-menu .f4-start {
+          order:-1; position:sticky; top:0; z-index:3; min-height:42px; margin:0;
+        }
+        #page-game.arcade-wide :is(.cs-start-actions,.sv-start-modal .sv-primary,.mg-modal .mg-primary) {
+          position:sticky; bottom:0; z-index:2;
+        }
+        #page-game.arcade-wide .mg-overlay { padding:5px; }
+        #page-game.arcade-wide .mg-modal { padding:12px; }
+        #page-game.arcade-wide .sv-start-modal { padding:12px 15px; }
+        #page-game.arcade-wide .cs-start-actions { background:var(--cs-panel); padding:5px; border-radius:12px; }
+      }
+      @media (orientation:landscape) and (max-height:640px) {
+        #page-game.arcade-wide .td-side .td-next { grid-column:2; }
+        #page-game.arcade-wide .td-side .td-heat { grid-column:1; }
+        #page-game.arcade-wide .td-side { grid-template-rows:auto auto auto; }
+        #page-game.arcade-wide .td-sel-empty { line-height:1.3; }
+        #page-game.arcade-wide .td-ults { grid-template-columns:1fr 1fr; }
+        #page-game.arcade-wide .td-dock { overflow:auto; }
+
+        #page-game.arcade-wide .td-build-icon { padding:2px; }
+        #page-game.arcade-wide .td-draft .td-options button { width:clamp(74px,17cqw,135px); }
+        #page-game.arcade-wide .td-overlay { padding:4px; }
+        #page-game.arcade-wide .td-result-card { padding:5px 9px; }
+        #page-game.arcade-wide .td-result-card p { margin:2px; font-size:11px; }
+        #page-game.arcade-wide .td-result-icon { display:none; }
+      }
+
+      @media (orientation:landscape) and (max-height:640px) {
+        #page-game.arcade-wide :is(.cs-hints,.cs-feed,.cs-board-foot,.cs-minimap-wrap span,.sv-diff-chip,.sv-brand) { display:none; }
+        #page-game.arcade-wide .cs-bottom { left:8px; right:auto; bottom:8px; }
+        #page-game.arcade-wide .cs-boost-pill { bottom:8px; width:min(37cqw,210px); }
+        #page-game.arcade-wide .cs-touch-boost { left:auto; right:104px; bottom:8px; transform:none; width:58px; height:58px; }
+        #page-game.arcade-wide .cs-minimap-wrap { bottom:8px; right:8px; width:84px; height:84px; }
+        #page-game.arcade-wide .cs-board { top:6px; right:6px; width:160px; padding:5px; }
+        #page-game.arcade-wide .cs-hud-tl { top:6px; left:6px; transform:scale(.8); transform-origin:top left; }
+        #page-game.arcade-wide .sv-energy-hud { top:6px; width:36%; padding:4px 7px; }
+        #page-game.arcade-wide .sv-wave-chip { max-width:15cqw; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+      }
+      @media (orientation:landscape) and (max-width:740px) {
+        #page-game.arcade-wide :is(.cs-objective,.cs-board li:nth-child(n+4),.sv-wave-chip) { display:none; }
+        #page-game.arcade-wide .cs-boost-pill { width:30cqw; }
+        #page-game.arcade-wide .cs-boost-label span { display:none; }
+        #page-game.arcade-wide .cs-touch-boost { right:92px; }
+        #page-game.arcade-wide .sv-energy-hud { width:40%; }
+      }
       #arcadeHubRoot .arcade-stick {
         position:absolute; z-index:4; pointer-events:none; width:76px; height:76px;
         transform:translate(-50%,-50%); display:grid; place-items:center;
@@ -505,28 +679,99 @@
       global.CapybaraArcadeAudio?.toggleBgm?.();
       syncAudioToolbar();
     });
-    let immersive = false;
-    function setImmersive(next) {
-      immersive = Boolean(next);
-      page.classList.toggle("arcade-immersive", immersive);
-      root.classList.toggle("arcade-immersive", immersive);
-      fsBtn.textContent = immersive ? "✕ 退出全屏" : "⛶ 沉浸全屏";
+    const wideGames = new Set(["td", "fish", "slither", "survivor", "miner"]);
+    const mobile = () => global.matchMedia("(pointer: coarse), (max-width: 700px), (max-height: 520px) and (max-width: 1024px)").matches;
+    const rotateHint = element("div", "arcade-turn", "横过手机，获得更大的操作空间");
+
+    const fullscreenElement = () => doc.fullscreenElement || doc.webkitFullscreenElement;
+    let immersive = false, generation = 0, hasOrientationLock = false;
+    let fishTools;
+
+    function syncScreen(next) {
+      immersive = next;
+      if (next && active) active.autoWide = false;
+      back.textContent = next ? "← 大厅" : "← 返回游乐场大厅";
+      page.classList.toggle("arcade-immersive", next);
+      root.classList.toggle("arcade-immersive", next);
+      page.classList.toggle("arcade-wide", next && wideGames.has(active?.id));
+      fsBtn.textContent = next ? "✕ 退出全屏" : wideGames.has(active?.id) ? "⛶ 横屏全屏" : "⛶ 沉浸全屏";
+      fsBtn.setAttribute("aria-pressed", String(next));
+      if (next) {
+        page.scrollTop = 0;
+        const foot = pluginStage.querySelector(".f4-foot");
+        const buttons = foot?.querySelector(".f4-foot-btns");
+        if (buttons) {
+          fishTools = { foot, buttons };
+          toolbar.append(buttons);
+        }
+      } else if (fishTools) {
+        fishTools.foot.append(fishTools.buttons);
+        fishTools = null;
+      }
+    }
+
+    function leaveFullscreen() {
+      generation++;
+      syncScreen(false);
+      if (hasOrientationLock) {
+        hasOrientationLock = false;
+        try { global.screen.orientation.unlock(); } catch { /* WebView may release it first. */ }
+      }
+      if (fullscreenElement() === page) {
+        const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+        try { Promise.resolve(exit?.call(doc)).catch(() => {}); } catch { /* Already closed. */ }
+      }
+    }
+
+    async function enterFullscreen() {
+      if (!active || immersive) return;
+      const ticket = ++generation;
+      syncScreen(true);
+      const request = page.requestFullscreen || page.webkitRequestFullscreen;
+      try {
+        if (request && !fullscreenElement()) await request.call(page);
+      } catch { /* The fixed viewport also works in embedded browsers. */ }
+      if (ticket !== generation) {
+        if (!immersive && fullscreenElement() === page) leaveFullscreen();
+        return;
+      }
+      const orientation = global.screen?.orientation;
+      if (wideGames.has(active?.id) && mobile() && orientation?.lock) {
+        try {
+          await orientation.lock("landscape");
+          if (ticket === generation) hasOrientationLock = true;
+          else if (!immersive) orientation.unlock();
+        } catch { /* In portrait the rotation hint remains visible. */ }
+      }
     }
     fsBtn.addEventListener("click", () => {
       global.CapybaraArcadeAudio?.playUiClick?.();
-      setImmersive(!immersive);
+      if (immersive) leaveFullscreen();
+      else enterFullscreen();
     });
-    doc.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && immersive) {
-        setImmersive(false);
+    for (const event of ["fullscreenchange", "webkitfullscreenchange"]) {
+      doc.addEventListener(event, () => {
+        if (immersive && fullscreenElement() !== page) leaveFullscreen();
+      });
+    }
+    doc.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && immersive) leaveFullscreen();
+    });
+    global.addEventListener("pagehide", () => { if (immersive) leaveFullscreen(); });
+    // Direct links have no user gesture on load. Use the first explicit start action.
+    pluginStage.addEventListener("click", event => {
+      if (active?.autoWide && event.target.closest(".f4-start, .td-next, .cs-start-actions [data-action=start], .sv-start [data-start], .mg-overlay .mg-primary")) {
+        active.autoWide = false;
+        enterFullscreen();
       }
-    });
+    }, true);
+
     global.CapybaraArcadeAudio?.subscribe?.(syncAudioToolbar);
     syncAudioToolbar();
 
     // 大厅与舞台可作为同级容器，也可放在同一个根容器中。
     lobby.append(hero, grid);
-    root.prepend(styles, toolbar, lobby, status);
+    root.prepend(styles, toolbar, rotateHint, lobby, status);
 
     const cards = new Map();
     let active = null;
@@ -613,7 +858,7 @@
       const current = active;
       active = null;
       global.CapybaraArcadeAudio?.stopBgm?.();
-      if (immersive) setImmersive(false);
+      if (immersive) leaveFullscreen();
       if (current?.id === "fruit") global.FruitGameAPI?.pause();
       pluginHook(current?.instance, "destroy");
       pluginStage.replaceChildren();
@@ -638,16 +883,18 @@
       Promise.resolve(global.FruitGameRuntime?.fetchServerState?.()).then(refreshStats).catch(() => {});
     }
 
-    function openGame(id) {
+    function openGame(id, fromLobby = false) {
       if (!page.classList.contains("active")) return;
       const plugin = id === "fruit" ? null : registry.get(id);
       if (!plugin && id !== "fruit") return;
       closeGame();
       status.textContent = "";
-      const session = { id };
+      const autoWide = mobile() && wideGames.has(id);
+      const session = { id, autoWide: autoWide && !fromLobby };
       active = session;
       lobby.hidden = true;
       toolbar.hidden = false;
+      syncScreen(false);
       global.CapybaraArcadeAudio?.unlock?.();
       global.CapybaraArcadeAudio?.startBgm?.(id);
       syncAudioToolbar();
@@ -682,6 +929,7 @@
           };
           session.instance = plugin.mount(pluginStage, hostApi);
         }
+        if (autoWide && fromLobby) enterFullscreen();
         const stage = id === "fruit" ? fruitStage : pluginStage;
         const target = stage.querySelector("canvas[tabindex]") || stage;
         if (target === stage) stage.tabIndex = -1;
@@ -727,7 +975,7 @@
         button.addEventListener("click", () => {
           global.CapybaraArcadeAudio?.unlock?.();
           global.CapybaraArcadeAudio?.playUiChime?.("launch");
-          openGame(game.id);
+          openGame(game.id, true);
         });
         cardBody.append(element("h3", "", name),
           element("p", "arcade-subtitle", game.subtitle || game.tagline || ""),
