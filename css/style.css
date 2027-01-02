@@ -3060,3 +3060,126 @@ html[data-theme="dark"] .gb-del-btn.is-confirm {
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   🎮 2027 客厅直通 · 10 合 1 水豚街机游乐场快捷入口条
+   ========================================================================== */
+.nav-arcade-pill {
+  background: linear-gradient(135deg, rgba(235, 146, 62, 0.16), rgba(217, 108, 44, 0.12));
+  border: 1px solid rgba(224, 134, 52, 0.34);
+  border-radius: 999px;
+  padding: 5px 12px !important;
+  color: var(--accent-deep, #b85616) !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="dark"] .nav-arcade-pill {
+  background: linear-gradient(135deg, rgba(242, 162, 86, 0.22), rgba(217, 110, 44, 0.16));
+  border-color: rgba(255, 206, 142, 0.38);
+  color: #ffdba8 !important;
+}
+
+.arcade-launchpad {
+  margin: 0 28px 22px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(224, 144, 68, 0.28);
+  background: linear-gradient(135deg, rgba(255, 245, 228, 0.72), rgba(255, 236, 208, 0.45));
+}
+
+html[data-theme="dark"] .arcade-launchpad {
+  border-color: rgba(255, 204, 136, 0.22);
+  background: linear-gradient(135deg, rgba(36, 30, 44, 0.78), rgba(24, 21, 32, 0.72));
+}
+
+.arcade-launchpad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.arcade-launchpad-head strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.arcade-launchpad-head span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 12.8px;
+}
+
+.arcade-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.arcade-quick-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.arcade-quick-chip:hover {
+  transform: translateY(-2px);
+  border-color: rgba(224, 134, 52, 0.56);
+  box-shadow: 0 8px 20px rgba(180, 96, 28, 0.14);
+}
+
+.arcade-quick-chip.is-hot {
+  border-color: rgba(228, 138, 56, 0.44);
+  background: linear-gradient(135deg, var(--card), rgba(242, 162, 86, 0.12));
+}
+
+.arcade-quick-chip span {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.arcade-quick-chip b {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.arcade-quick-chip small {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 960px) {
+  .arcade-quick-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .arcade-launchpad {
+    margin: 0 16px 18px;
+    padding: 14px;
+  }
+
+  .arcade-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
