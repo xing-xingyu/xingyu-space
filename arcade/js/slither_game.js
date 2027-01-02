@@ -464,7 +464,8 @@
 .cs-hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 1; transition: opacity .35s ease; }
 .cs-root[data-phase="menu"] .cs-hud { opacity: 0; }
 .cs-root[data-phase="gameover"] .cs-hud { opacity: .55; }
-.cs-hud button, .cs-hud .cs-board { pointer-events: auto; }
+.cs-hud button { pointer-events: auto; }
+#arcadeHubRoot .cs-shell .arcade-stick { z-index: 7; }
 
 .cs-hud-tl { position: absolute; top: 14px; left: 14px; display: flex; flex-direction: column; gap: 8px; width: min(330px, calc(100vw - 320px)); min-width: 238px; }
 .cs-player-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 18px; color: #fff8ec; background: linear-gradient(135deg, rgba(54, 31, 20, .82), rgba(52, 47, 34, .68)); border: 1px solid rgba(255, 239, 214, .24); box-shadow: 0 12px 28px rgba(19, 12, 8, .22), inset 0 1px rgba(255,255,255,.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
@@ -516,7 +517,7 @@
 .cs-bottom { position: absolute; left: 16px; right: 168px; bottom: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .cs-hints { display: flex; flex-wrap: wrap; gap: 5px 10px; max-width: 330px; padding: 7px 10px; border-radius: 13px; color: rgba(255, 249, 239, .74); background: rgba(26, 36, 34, .48); border: 1px solid rgba(255, 244, 224, .12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 9.5px; line-height: 1.35; }
 .cs-hints kbd { display: inline-block; min-width: 17px; padding: 1px 4px; border-radius: 4px; text-align: center; color: #fff7e9; background: rgba(255,255,255,.12); box-shadow: inset 0 -1px rgba(0,0,0,.18); font-family: inherit; font-size: 9px; }
-.cs-actions { display: flex; gap: 6px; pointer-events: auto; }
+.cs-actions { display: flex; gap: 6px; }
 .cs-hud-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 6px 10px; border: 1px solid rgba(255, 240, 218, .26); border-radius: 11px; color: #fff8ec; background: rgba(43, 29, 20, .68); box-shadow: 0 6px 16px rgba(0,0,0,.16); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); cursor: pointer; font-size: 11px; font-weight: 700; transition: transform .14s ease, background .14s ease, border-color .14s ease; }
 .cs-hud-btn:hover { transform: translateY(-1px); background: rgba(69, 45, 27, .82); border-color: rgba(255, 201, 123, .6); }
 .cs-hud-btn:active { transform: scale(.96); }
@@ -1045,7 +1046,7 @@
       <div class="cs-rules" data-rules hidden>
         <b>♨️ 霓虹游池生存法则</b>
         <ul>
-          <li>移动鼠标 / 触屏拖动控制蛇身 360° 转向；按住鼠标左键或空格加速冲刺，冲刺会缓慢消耗长度。</li>
+          <li>在场地任意位置按下并拖动转向，松手保持方向。另一指长按冲刺会消耗长度。电脑用鼠标转向，按左键或空格冲刺。</li>
           <li>吞下呼吸发光的能量珠成长；撞上其他蛇身或冲出霓虹边界会淘汰，整条身体会化作高亮大光球。</li>
           <li>登上第 1 名并守满 8 秒、长度达到 600，或淘汰 3 名 AI 且进入前 2 名，即可称霸游池并累积胜场。</li>
           <li>胜场越多，越能解锁彩虹流光、樱粉马卡龙、赛博霓虹、暗夜星河与鎏金传说皇冠皮肤。</li>
@@ -1322,7 +1323,7 @@
       this.camera = { x: 0, y: 0, zoom: 0.9, targetZoom: 0.9, shake: 0 };
       this.coarsePointer = global.matchMedia?.("(pointer: coarse)");
       this.motionPreference = global.matchMedia?.("(prefers-reduced-motion: reduce)");
-      this.pointer = { x: 0, y: 0, active: false };
+      this.boostPointerId = null;
       this.aimAngle = -Math.PI / 2;
       this.mouseBoost = false;
       this.keyBoost = false;
@@ -1424,18 +1425,23 @@
       }
 
       root.addEventListener("click", (event) => this._onClick(event), opts);
+      this.stick = this.hostApi.attachTouchStick(this.ui.canvas, () => this.phase === "running" ? 1 : 0);
       root.addEventListener("pointermove", (event) => this._onPointerMove(event), opts);
       root.addEventListener("pointerdown", (event) => this._onPointerDown(event), opts);
       root.addEventListener("contextmenu", (event) => {
         if (this.phase === "running") event.preventDefault();
       }, opts);
-      global.addEventListener("pointerup", () => this._releasePointer(), opts);
-      global.addEventListener("pointercancel", () => this._releasePointer(), opts);
+      global.addEventListener("pointerup", event => this._releasePointer(event), opts);
+      global.addEventListener("pointercancel", event => this._releasePointer(event), opts);
       if (this.ui.touchBtn) {
+        this.ui.touchBtn.addEventListener("lostpointercapture", event => this._releasePointer(event), opts);
         this.ui.touchBtn.addEventListener("pointerdown", (event) => {
           if (this.phase !== "running") return;
           event.preventDefault();
           event.stopPropagation();
+          if (this.boostPointerId !== null) return;
+          this.boostPointerId = event.pointerId;
+          this.ui.touchBtn.setPointerCapture(event.pointerId);
           this.touchBoost = true;
           this.ui.touchBtn.classList.add("is-active");
         }, opts);
@@ -1924,7 +1930,7 @@
       this._resetRun();
       this._syncWinsUI();
       this._renderSkinCards();
-      this._toast("✨ 入池成功！移动鼠标转向，吞噬能量珠长大吧");
+      this._toast(this.coarsePointer?.matches ? "任意位置拖动转向，另一指按住冲刺" : "✨ 入池成功！移动鼠标转向，吞噬能量珠长大吧");
       this._feed("🫧 霓虹游池开启，9 位 AI 水豚已就位", "is-me");
       this.lastFrameMs = nowMs();
     }
@@ -2203,50 +2209,40 @@
     _onPointerMove(event) {
       if (this.phase !== "running" && this.phase !== "menu") return;
       if (!this.ui.canvas) return;
-      this.pointer.active = true;
-      this._aimFromPointer(event);
-    }
-
-    _aimFromPointer(event) {
-      const point = this.hostApi.gamePoint(this.ui.canvas, event);
-      this.pointer.x = point.x;
-      this.pointer.y = point.y;
-      const cx = point.width / 2;
-      const cy = point.height / 2;
-      const dx = this.pointer.x - cx;
-      const dy = this.pointer.y - cy;
-      if (dx * dx + dy * dy > 130) {
-        this.aimAngle = Math.atan2(dy, dx);
+      // Touch deltas use the press location. Keep the heading when the stick returns to neutral.
+      const stick = this.stick.direction();
+      if (stick) {
+        if (stick.dx || stick.dy) this.aimAngle = Math.atan2(stick.dy, stick.dx);
+        return;
       }
+      if (event.pointerType !== "mouse") return;
+      const point = this.hostApi.gamePoint(this.ui.canvas, event);
+      const dx = point.x - point.width / 2;
+      const dy = point.y - point.height / 2;
+      if (dx * dx + dy * dy > 130) this.aimAngle = Math.atan2(dy, dx);
     }
 
     _onPointerDown(event) {
-      if (this.phase !== "running") return;
-      const target = event.target && event.target.closest ? event.target.closest("button, .cs-overlay, .cs-drawer") : null;
-      if (target) return;
-      if (event.pointerType === "mouse") {
-        if (event.button !== 0) return;
-        this.mouseBoost = true;
-      } else {
-        this.pointer.active = true;
-        if (this.ui.canvas) {
-          this._aimFromPointer(event);
-        }
-      }
+      if (this.phase !== "running" || event.target.closest("button, .cs-overlay, .cs-drawer")) return;
+      if (event.pointerType === "mouse" && event.button === 0) this.mouseBoost = true;
       this.audio.ensure();
     }
 
-    _releasePointer() {
-      this.mouseBoost = false;
+    _releasePointer(event) {
+      if (event.pointerType === "mouse") this.mouseBoost = false;
+      if (event.pointerId !== this.boostPointerId) return;
+      this.boostPointerId = null;
       this.touchBoost = false;
-      if (this.ui.touchBtn) this.ui.touchBtn.classList.remove("is-active");
+      this.ui.touchBtn.classList.remove("is-active");
     }
 
     _clearInputs() {
+      this.stick?.reset();
+      this.boostPointerId = null;
       this.mouseBoost = false;
       this.keyBoost = false;
       this.touchBoost = false;
-      if (this.ui.touchBtn) this.ui.touchBtn.classList.remove("is-active");
+      this.ui.touchBtn?.classList.remove("is-active");
     }
 
     _onKeyDown(event) {
@@ -5069,6 +5065,7 @@
     destroy() {
       if (this.destroyed) return;
       this.destroyed = true;
+      this.stick?.destroy();
       if (this.rafId != null) cancelFrame(this.rafId);
       this.rafId = null;
       clearTimeout(this._loop);
@@ -5149,7 +5146,7 @@
     subtitle: "Slither 霓虹游池贪吃蛇",
     icon: "🦫",
     tagline: "鼠标360°丝滑游动 + 霓虹冲刺 + AI围堵吞噬能量珠 + 胜场解锁 6 套流光皮肤",
-    controlsHint: "移动鼠标/触屏360°转向，按住左键或空格加速冲刺",
+    controlsHint: "全屏拖动转向，长按冲刺。电脑用鼠标转向，左键或空格冲刺",
     mount,
   });
 })(typeof window !== "undefined" ? window : null);
