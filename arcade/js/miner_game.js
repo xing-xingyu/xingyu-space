@@ -1572,8 +1572,7 @@
 
     resize() {
       if (this.disposed || !this.refs.canvas || !this.refs.stage) return;
-      const rect = this.refs.stage.getBoundingClientRect();
-      const cssWidth = Math.max(280, rect.width || this.refs.stage.clientWidth || 960);
+      const cssWidth = Math.max(280, this.refs.stage.clientWidth || 960);
       const cssHeight = (cssWidth * H) / W;
       const dpr = clamp(this.win.devicePixelRatio || 1, 1, 2.5);
       this.refs.canvas.width = Math.max(280, Math.round(cssWidth * dpr));

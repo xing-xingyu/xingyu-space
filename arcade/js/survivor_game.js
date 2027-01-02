@@ -1633,9 +1633,8 @@
 
     function resize() {
       if (destroyed) return;
-      const rect = root.getBoundingClientRect();
-      const width = Math.max(300, Math.round(rect.width || 960));
-      const height = Math.max(220, Math.round(rect.height || 640));
+      const width = Math.max(300, Math.round(root.clientWidth || 960));
+      const height = Math.max(220, Math.round(root.clientHeight || 640));
       const dpr = Math.min(global.devicePixelRatio || 1, 2);
       view = { w: width, h: height, dpr };
       el.canvas.width = Math.round(width * dpr);

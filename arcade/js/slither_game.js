@@ -1459,9 +1459,8 @@
 
     _resize() {
       if (this.destroyed || !this.root) return;
-      const rect = this.root.getBoundingClientRect();
-      const width = Math.max(280, Math.round(rect.width || this.root.clientWidth || 960));
-      const height = Math.max(220, Math.round(rect.height || this.root.clientHeight || 640));
+      const width = Math.max(280, Math.round(this.root.clientWidth || 960));
+      const height = Math.max(220, Math.round(this.root.clientHeight || 640));
       this.width = width;
       this.height = height;
       this.dpr = clamp(global.devicePixelRatio || 1, 1, 2);
@@ -2204,20 +2203,16 @@
     _onPointerMove(event) {
       if (this.phase !== "running" && this.phase !== "menu") return;
       if (!this.ui.canvas) return;
-      const rect = this.ui.canvas.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      this.pointer.x = x;
-      this.pointer.y = y;
       this.pointer.active = true;
-      this._aimFromPointer(rect);
+      this._aimFromPointer(event);
     }
 
-    _aimFromPointer(rectOrNull) {
-      const rect = rectOrNull || (this.ui.canvas ? this.ui.canvas.getBoundingClientRect() : null);
-      if (!rect) return;
-      const cx = rect.width / 2;
-      const cy = rect.height / 2;
+    _aimFromPointer(event) {
+      const point = this.hostApi.gamePoint(this.ui.canvas, event);
+      this.pointer.x = point.x;
+      this.pointer.y = point.y;
+      const cx = point.width / 2;
+      const cy = point.height / 2;
       const dx = this.pointer.x - cx;
       const dy = this.pointer.y - cy;
       if (dx * dx + dy * dy > 130) {
@@ -2235,10 +2230,7 @@
       } else {
         this.pointer.active = true;
         if (this.ui.canvas) {
-          const rect = this.ui.canvas.getBoundingClientRect();
-          this.pointer.x = event.clientX - rect.left;
-          this.pointer.y = event.clientY - rect.top;
-          this._aimFromPointer(rect);
+          this._aimFromPointer(event);
         }
       }
       this.audio.ensure();

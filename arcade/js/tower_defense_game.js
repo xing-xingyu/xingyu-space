@@ -1732,9 +1732,9 @@
     }
 
     function cellAt(event) {
-      const rect = canvas.getBoundingClientRect();
-      const gx = Math.floor((event.clientX - rect.left) * COLS / rect.width);
-      const gy = Math.floor((event.clientY - rect.top) * ROWS / rect.height);
+      const point = hostApi.gamePoint(canvas, event);
+      const gx = Math.floor(point.x * COLS / point.width);
+      const gy = Math.floor(point.y * ROWS / point.height);
       if (gx >= 0 && gx < COLS && gy >= 0 && gy < ROWS) return gy * COLS + gx;
       return null;
     }

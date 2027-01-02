@@ -101,6 +101,17 @@
     return row && count(row.best_score) === row.best_score && count(row.play_count) === row.play_count;
   }
 
+  // Undo the portrait layout's clockwise quarter turn for canvas input.
+  function gamePoint(target, event) {
+    const rect = target.getBoundingClientRect();
+    if (target.closest(".arcade-wide") && global.matchMedia("(orientation:portrait)").matches) {
+      return { x: event.clientY - rect.top, y: rect.right - event.clientX,
+        width: rect.height, height: rect.width };
+    }
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top,
+      width: rect.width, height: rect.height };
+  }
+
   // 按下点即摇杆中心。双人模式按起始半屏分配，越过中线也不交换玩家。
   function attachTouchStick(canvas, playerCount) {
     const active = new Map();
@@ -121,8 +132,8 @@
       if (e.pointerType === "mouse") return;
       const count = playerCount();
       if (!count) return;
-      const rect = canvas.getBoundingClientRect();
-      const slot = count === 2 && e.clientX - rect.left >= rect.width / 2 ? 1 : 0;
+      const point = gamePoint(canvas, e);
+      const slot = count === 2 && point.x >= point.width / 2 ? 1 : 0;
       for (const stick of active.values()) if (stick.slot === slot) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
@@ -132,16 +143,17 @@
       const knob = base.appendChild(doc.createElement("span"));
       if (count === 2) knob.textContent = slot ? "P2" : "P1";
       const parent = canvas.offsetParent;
-      const bounds = parent.getBoundingClientRect();
-      base.style.left = (e.clientX - bounds.left - parent.clientLeft) + "px";
-      base.style.top = (e.clientY - bounds.top - parent.clientTop) + "px";
+      const origin = gamePoint(parent, e);
+      base.style.left = (origin.x - parent.clientLeft) + "px";
+      base.style.top = (origin.y - parent.clientTop) + "px";
       parent.appendChild(base);
-      active.set(e.pointerId, { slot, base, knob, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
+      active.set(e.pointerId, { slot, base, knob, x: point.x, y: point.y, dx: 0, dy: 0 });
     }, options);
     canvas.addEventListener("pointermove", e => {
       const stick = active.get(e.pointerId);
       if (!stick) return;
-      const x = e.clientX - stick.x, y = e.clientY - stick.y;
+      const point = gamePoint(canvas, e);
+      const x = point.x - stick.x, y = point.y - stick.y;
       const length = Math.hypot(x, y);
       const scale = length < 5 ? 0 : 1 / length;
       stick.dx = x * scale;
@@ -373,7 +385,6 @@
         #arcadeHubRoot :is(.arcade-card, .arcade-play, .arcade-cover-image) { transition: none; }
         #arcadeHubRoot :is(.arcade-card:hover, .arcade-play:hover, .arcade-play:active) { transform: none; }
       }
-      #arcadeHubRoot .arcade-turn { display:none; }
       #page-game.arcade-wide #arcadeHubRoot .f4-foot { display:none; }
       #page-game.arcade-wide #arcadeHubRoot .f4-foot-btns { display:flex; gap:6px; }
       #page-game.arcade-wide #arcadeHubRoot .f4-fbtn {
@@ -382,84 +393,75 @@
       }
       #page-game.arcade-wide #arcadeHubRoot .f4-fbtn[hidden] { display:none; }
       #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar { z-index:40; }
-      @media (orientation:portrait) {
-        #page-game.arcade-wide #arcadeHubRoot .arcade-turn {
-          display:block; text-align:center; margin:0 0 8px; font-size:13px; font-weight:bold;
-        }
-        #page-game.arcade-wide #arcadeHubRoot .arcade-tool-btn,
-        #page-game.arcade-wide #arcadeHubRoot .arcade-back { min-height:32px; font-size:12px; padding:4px 6px; }
+      #page-game.arcade-wide.arcade-immersive {
+        width:100%; max-width:none; height:100vh; height:100dvh; box-sizing:border-box;
+        padding:max(3px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right))
+          max(3px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+        scrollbar-gutter:auto; animation:none; overflow:hidden; background:#132c32;
       }
-      @media (orientation:landscape) {
-        #page-game.arcade-wide.arcade-immersive {
-          width:100%; max-width:none; height:100vh; height:100dvh; box-sizing:border-box;
-          padding:max(3px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right))
-            max(3px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
-          scrollbar-gutter:auto; animation:none; overflow:hidden; background:#132c32;
-        }
-        #page-game.arcade-wide #arcadeHubRoot {
-          max-width:none; display:grid; grid-template-columns:clamp(78px,8vw,108px) minmax(0,1fr);
-          grid-template-rows:minmax(0,1fr); gap:5px; height:100%; width:100%; margin:0;
-        }
-        #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar:not([hidden]) {
-          position:static; height:100%; padding:3px; margin:0; display:flex; flex-direction:column;
-          flex-wrap:nowrap; justify-content:center; justify-content:safe center; gap:6px;
-          overflow-y:auto; overflow-x:hidden; border:none; border-radius:12px; background:#1c4146; animation:none;
-        }
-        #page-game.arcade-wide #arcadeHubRoot :is(.arcade-toolbar-actions,.f4-foot-btns) {
-          width:100%; flex-flow:column nowrap; gap:5px;
-        }
-        #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar button {
-          width:100%; flex:none; margin:0; padding:4px 1px; line-height:1.3; font-size:clamp(11px,1.1vw,14px);
-          min-height:clamp(32px,10dvh,46px); border-radius:9px; font-weight:bold;
-        }
-        #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar button:not(.f4-fbtn) {
-          background:#305a5d; color:#fff6dc; border-color:#ffffff26; box-shadow:none;
-        }
-        #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar button:hover { filter:brightness(1.2); }
-        #page-game.arcade-wide #arcadePluginStage {
-          min-width:0; min-height:0; height:100%; display:grid; grid-template-columns:minmax(0,1fr);
-          grid-template-rows:minmax(0,1fr); align-items:center; overflow:auto; container-type:size; padding:0;
-        }
-        #page-game.arcade-wide #arcadePluginStage :is(.sv-root,.cs-root,.fish-4399-stage) {
-          width:100%; max-width:none; min-height:0; height:100%; border:none; border-radius:10px;
-        }
-        #page-game.arcade-wide .fish-4399-stage {
-          grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; background:#092f49;
-        }
-        #page-game.arcade-wide .fish-4399-stage > canvas {
-          width:min(100%,165.625cqh); max-width:none; height:auto; grid-area:1/1;
-        }
-        #page-game.arcade-wide .fish-4399-stage :is(.f4-menu,.f4-modal) {
-          position:absolute; inset:0; width:100%; height:100%; box-sizing:border-box;
-          grid-template-rows:minmax(0,1fr); padding:5px;
-        }
-        #page-game.arcade-wide .fish-4399-stage .f4-card { max-height:100%; box-sizing:border-box; }
-        #page-game.arcade-wide .fish-4399-stage .f4-skins { grid-template-columns:repeat(4,minmax(0,1fr)); }
-        #page-game.arcade-wide :is(.sv-overlay,.cs-overlay) { overflow:auto; justify-content:safe center; padding:7px; }
-        #page-game.arcade-wide .mg-root { max-width:min(100%,calc(145cqh + 184px)); }
-        #page-game.arcade-wide .mg-shell {
-          display:grid; grid-template-columns:minmax(0,1fr) 173px; grid-template-rows:1fr auto;
-          padding:4px; gap:5px; max-height:100cqh;
-        }
-        #page-game.arcade-wide .mg-stage { grid-area:1/1/3/2; align-self:center; }
-        #page-game.arcade-wide .mg-topbar { display:flex; flex-direction:column; justify-content:center; gap:5px; padding:0; }
-        #page-game.arcade-wide .mg-progress { width:100%; }
-        #page-game.arcade-wide :is(.mg-hud-left,.mg-hud-right,.mg-actionbar) { justify-content:center; flex-wrap:wrap; gap:4px; padding:0; }
-        #page-game.arcade-wide .mg-actionbar .mg-btn { min-height:32px; padding:4px 7px; font-size:12px; }
-        #page-game.arcade-wide .mg-actionbar :is(.mg-hint,kbd) { display:none; }
-        #page-game.arcade-wide .td-root {
-          width:min(100%,calc(156.25cqh + 198px)); margin:auto;
-        }
-        #page-game.arcade-wide .td-shell {
-          display:grid; grid-template-columns:minmax(0,1fr) clamp(205px,25cqw,275px);
-          align-items:start; gap:5px;
-        }
-        #page-game.arcade-wide .td-topbar { grid-column:1/-1; }
-        #page-game.arcade-wide .td-stage { min-height:0; align-self:center; }
-        #page-game.arcade-wide .td-builds { grid-template-columns:repeat(2,minmax(0,1fr)); }
-        #page-game.arcade-wide .td-dock { align-self:stretch; }
+      #page-game.arcade-wide #arcadeHubRoot {
+        max-width:none; display:grid; grid-template-columns:clamp(78px,8vmax,108px) minmax(0,1fr);
+        grid-template-rows:minmax(0,1fr); gap:5px; height:100%; width:100%; margin:0;
       }
-      @media (orientation:landscape) and (max-height:640px) {
+      #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar:not([hidden]) {
+        position:static; height:100%; padding:3px; margin:0; display:flex; flex-direction:column;
+        flex-wrap:nowrap; justify-content:center; justify-content:safe center; gap:6px;
+        overflow-y:auto; overflow-x:hidden; border:none; border-radius:12px; background:#1c4146; animation:none;
+      }
+      #page-game.arcade-wide #arcadeHubRoot :is(.arcade-toolbar-actions,.f4-foot-btns) {
+        width:100%; flex-flow:column nowrap; gap:5px;
+      }
+      #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar button {
+        width:100%; flex:none; margin:0; padding:4px 1px; line-height:1.3; font-size:clamp(11px,1.1vw,14px);
+        min-height:clamp(32px,10vmin,46px); border-radius:9px; font-weight:bold;
+      }
+      #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar button:not(.f4-fbtn) {
+        background:#305a5d; color:#fff6dc; border-color:#ffffff26; box-shadow:none;
+      }
+      #page-game.arcade-wide #arcadeHubRoot .arcade-toolbar button:hover { filter:brightness(1.2); }
+      #page-game.arcade-wide #arcadePluginStage {
+        min-width:0; min-height:0; height:100%; display:grid; grid-template-columns:minmax(0,1fr);
+        grid-template-rows:minmax(0,1fr); align-items:center; overflow:auto; container-type:size; padding:0;
+      }
+      #page-game.arcade-wide #arcadePluginStage :is(.sv-root,.cs-root,.fish-4399-stage) {
+        width:100%; max-width:none; min-height:0; height:100%; border:none; border-radius:10px;
+      }
+      #page-game.arcade-wide .fish-4399-stage {
+        grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; background:#092f49;
+      }
+      #page-game.arcade-wide .fish-4399-stage > canvas {
+        width:min(100%,165.625cqh); max-width:none; height:auto; grid-area:1/1;
+      }
+      #page-game.arcade-wide .fish-4399-stage :is(.f4-menu,.f4-modal) {
+        position:absolute; inset:0; width:100%; height:100%; box-sizing:border-box;
+        grid-template-rows:minmax(0,1fr); padding:5px;
+      }
+      #page-game.arcade-wide .fish-4399-stage .f4-card { max-height:100%; box-sizing:border-box; }
+      #page-game.arcade-wide .fish-4399-stage .f4-skins { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      #page-game.arcade-wide :is(.sv-overlay,.cs-overlay) { overflow:auto; justify-content:safe center; padding:7px; }
+      #page-game.arcade-wide .mg-root { max-width:min(100%,calc(145cqh + 184px)); }
+      #page-game.arcade-wide .mg-shell {
+        display:grid; grid-template-columns:minmax(0,1fr) 173px; grid-template-rows:1fr auto;
+        padding:4px; gap:5px; max-height:100cqh;
+      }
+      #page-game.arcade-wide .mg-stage { grid-area:1/1/3/2; align-self:center; }
+      #page-game.arcade-wide .mg-topbar { display:flex; flex-direction:column; justify-content:center; gap:5px; padding:0; }
+      #page-game.arcade-wide .mg-progress { width:100%; }
+      #page-game.arcade-wide :is(.mg-hud-left,.mg-hud-right,.mg-actionbar) { justify-content:center; flex-wrap:wrap; gap:4px; padding:0; }
+      #page-game.arcade-wide .mg-actionbar .mg-btn { min-height:32px; padding:4px 7px; font-size:12px; }
+      #page-game.arcade-wide .mg-actionbar :is(.mg-hint,kbd) { display:none; }
+      #page-game.arcade-wide .td-root {
+        width:min(100%,calc(156.25cqh + 198px)); margin:auto;
+      }
+      #page-game.arcade-wide .td-shell {
+        display:grid; grid-template-columns:minmax(0,1fr) clamp(205px,25cqw,275px);
+        align-items:start; gap:5px;
+      }
+      #page-game.arcade-wide .td-topbar { grid-column:1/-1; }
+      #page-game.arcade-wide .td-stage { min-height:0; align-self:center; }
+      #page-game.arcade-wide .td-builds { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #page-game.arcade-wide .td-dock { align-self:stretch; }
+      @media (max-height:640px), (max-width:640px) {
         #page-game.arcade-wide .td-root { width:min(100%,calc(156.25cqh + 143px)); }
         #page-game.arcade-wide .td-topbar { flex-wrap:nowrap; padding:3px 5px; gap:4px; }
         #page-game.arcade-wide .td-topbar .td-brand { display:none; }
@@ -495,24 +497,22 @@
         #page-game.arcade-wide .td-draft h3 { font-size:13px; margin:0 0 6px; }
         #page-game.arcade-wide .td-draft small { font-size:10px; }
       }
-      @media (orientation:landscape) {
-        #page-game.arcade-wide .fish-4399-stage .f4-menu .f4-card {
-          display:flex; flex-direction:column; gap:6px; padding:10px; scroll-padding-top:48px;
-        }
-        #page-game.arcade-wide .f4-menu .f4-card > * { flex-shrink:0; }
-        #page-game.arcade-wide .f4-menu .f4-head { order:-2; }
-        #page-game.arcade-wide .fish-4399-stage .f4-menu .f4-start {
-          order:-1; position:sticky; top:0; z-index:3; min-height:42px; margin:0;
-        }
-        #page-game.arcade-wide :is(.cs-start-actions,.sv-start-modal .sv-primary,.mg-modal .mg-primary) {
-          position:sticky; bottom:0; z-index:2;
-        }
-        #page-game.arcade-wide .mg-overlay { padding:5px; }
-        #page-game.arcade-wide .mg-modal { padding:12px; }
-        #page-game.arcade-wide .sv-start-modal { padding:12px 15px; }
-        #page-game.arcade-wide .cs-start-actions { background:var(--cs-panel); padding:5px; border-radius:12px; }
+      #page-game.arcade-wide .fish-4399-stage .f4-menu .f4-card {
+        display:flex; flex-direction:column; gap:6px; padding:10px; scroll-padding-top:48px;
       }
-      @media (orientation:landscape) and (max-height:640px) {
+      #page-game.arcade-wide .f4-menu .f4-card > * { flex-shrink:0; }
+      #page-game.arcade-wide .f4-menu .f4-head { order:-2; }
+      #page-game.arcade-wide .fish-4399-stage .f4-menu .f4-start {
+        order:-1; position:sticky; top:0; z-index:3; min-height:42px; margin:0;
+      }
+      #page-game.arcade-wide :is(.cs-start-actions,.sv-start-modal .sv-primary,.mg-modal .mg-primary) {
+        position:sticky; bottom:0; z-index:2;
+      }
+      #page-game.arcade-wide .mg-overlay { padding:5px; }
+      #page-game.arcade-wide .mg-modal { padding:12px; }
+      #page-game.arcade-wide .sv-start-modal { padding:12px 15px; }
+      #page-game.arcade-wide .cs-start-actions { background:var(--cs-panel); padding:5px; border-radius:12px; }
+      @media (max-height:640px), (max-width:640px) {
         #page-game.arcade-wide .td-side .td-next { grid-column:2; }
         #page-game.arcade-wide .td-side .td-heat { grid-column:1; }
         #page-game.arcade-wide .td-side { grid-template-rows:auto auto auto; }
@@ -528,7 +528,7 @@
         #page-game.arcade-wide .td-result-icon { display:none; }
       }
 
-      @media (orientation:landscape) and (max-height:640px) {
+      @media (max-height:640px), (max-width:640px) {
         #page-game.arcade-wide :is(.cs-hints,.cs-feed,.cs-board-foot,.cs-minimap-wrap span,.sv-diff-chip,.sv-brand) { display:none; }
         #page-game.arcade-wide .cs-bottom { left:8px; right:auto; bottom:8px; }
         #page-game.arcade-wide .cs-boost-pill { bottom:8px; width:min(37cqw,210px); }
@@ -539,12 +539,23 @@
         #page-game.arcade-wide .sv-energy-hud { top:6px; width:36%; padding:4px 7px; }
         #page-game.arcade-wide .sv-wave-chip { max-width:15cqw; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
       }
-      @media (orientation:landscape) and (max-width:740px) {
+      @media (max-width:740px) and (max-height:740px) {
         #page-game.arcade-wide :is(.cs-objective,.cs-board li:nth-child(n+4),.sv-wave-chip) { display:none; }
         #page-game.arcade-wide .cs-boost-pill { width:30cqw; }
         #page-game.arcade-wide .cs-boost-label span { display:none; }
         #page-game.arcade-wide .cs-touch-boost { right:92px; }
         #page-game.arcade-wide .sv-energy-hud { width:40%; }
+      }
+      /* A WebView can stay portrait even after a successful fullscreen request. */
+      @media (orientation:portrait) {
+        #page-game.arcade-wide.arcade-immersive { padding:0; overflow:clip; }
+        #page-game.arcade-wide #arcadeHubRoot {
+          position:absolute; top:0; left:0; box-sizing:border-box;
+          width:100vh; width:100dvh; height:100vw; height:100dvw;
+          transform-origin:0 0; transform:rotate(90deg) translateY(-100%);
+          padding:max(3px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom))
+            max(3px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-top));
+        }
       }
       #arcadeHubRoot .arcade-stick {
         position:absolute; z-index:4; pointer-events:none; width:76px; height:76px;
@@ -681,7 +692,6 @@
     });
     const wideGames = new Set(["td", "fish", "slither", "survivor", "miner"]);
     const mobile = () => global.matchMedia("(pointer: coarse), (max-width: 700px), (max-height: 520px) and (max-width: 1024px)").matches;
-    const rotateHint = element("div", "arcade-turn", "横过手机，获得更大的操作空间");
 
     const fullscreenElement = () => doc.fullscreenElement || doc.webkitFullscreenElement;
     let immersive = false, generation = 0, hasOrientationLock = false;
@@ -771,7 +781,7 @@
 
     // 大厅与舞台可作为同级容器，也可放在同一个根容器中。
     lobby.append(hero, grid);
-    root.prepend(styles, toolbar, rotateHint, lobby, status);
+    root.prepend(styles, toolbar, lobby, status);
 
     const cards = new Map();
     let active = null;
@@ -905,7 +915,7 @@
         } else {
           pluginStage.hidden = false;
           const hostApi = {
-            attachTouchStick,
+            attachTouchStick, gamePoint,
             reportScore(gameId, score, meta = null) {
               // 兼容 reportScore(score, meta) 和已有插件的显式 gameId 形式。
               if (typeof gameId === "number") {
